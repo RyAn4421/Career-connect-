@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Search Candidates – Recruiter</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CSS (CDN) -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+        body {
+            background-color: #f5f5f5;
+        }
+        .page-header {
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        .candidate-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .match-badge {
+            font-weight: 600;
+        }
+        .table-wrapper {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{{ url_for('recruiter_dashboard') }}">CareerConnect – Recruiter</a>
+        <div class="d-flex">
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-4">
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">Candidate Search Results</h3>
+        <a href="{{ url_for('recruiter_dashboard') }}" class="btn btn-secondary btn-sm">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <div class="table-wrapper">
+        {% if candidates and candidates|length > 0 %}
+            <div class="mb-3">
+                <p class="text-muted mb-1">
+                    Showing <strong>{{ candidates|length }}</strong> matching candidate(s).
+                </p>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Candidate</th>
+                        <th>Skills</th>
+                        <th>Experience</th>
+                        <th>Match Score</th>
+                        <th>Highest Quiz Score</th>
+                        <th>Avg Quiz Score</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for item in candidates %}
+                        {% set c = item.candidate %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    {% if c.profile_image %}
+                                        <img src="{{ url_for('static', filename='uploads/profile_images/' ~ c.profile_image) }}"
+                                             alt="Profile"
+                                             class="candidate-avatar me-2">
+                                    {% else %}
+                                        <div class="candidate-avatar me-2 bg-secondary text-white d-flex align-items-center justify-content-center">
+                                            {{ c.first_name[0] | upper }}
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <div class="fw-semibold">
+                                            {{ c.full_name }}
+                                        </div>
+                                        <div class="small text-muted">
+                                            {{ c.email }}<br>
+                                            {{ c.education }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="max-width: 260px;">
+                                <small>{{ c.skills }}</small>
+                            </td>
+                            <td>{{ c.experience }}</td>
+                            <td>
+                                <span class="badge bg-primary match-badge">
+                                    {{ item.match_score }}%
+                                </span>
+                            </td>
+                            <td>{{ item.highest_score | round(1) }}%</td>
+                            <td>{{ item.average_score | round(1) }}%</td>
+                            <td class="d-flex flex-column gap-1">
+                            <!-- Shortlist -->
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-success shortlist-btn"
+                                    data-candidate-id="{{ c.id }}"
+                                    data-match-score="{{ item.match_score }}"
+                                >
+                                    Shortlist
+                                </button>
+                                <!-- View Resume -->
+                                {% if c.resume %}
+                                <a
+                                    href="{{ url_for('static', filename='uploads/resumes/' ~ c.resume) }}"
+                                    target="_blank"
+                                    class="btn btn-sm btn-primary"
+                                >
+                                    View Resume
+                                </a>
+                                {% endif %}
+
+                                <!-- Download Resume -->
+                                {% if c.resume %}
+                                <a href="{{ url_for('static', filename='uploads/resumes/' ~ c.resume) }}"
+                                    download
+                                    class="btn btn-sm btn-outline-primary"
+                                >
+                                    Download Resume
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info mb-0">
+                No candidates found for your search criteria.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Bootstrap JS (optional but nice for UI) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// Handle shortlist button clicks
+document.addEventListener("click", function (e) {
+    if (e.target.classList.contains("shortlist-btn")) {
+        const btn = e.target;
+        const candidateId = btn.getAttribute("data-candidate-id");
+        const matchScore = btn.getAttribute("data-match-score");
+
+        if (!candidateId) {
+            alert("Candidate ID missing.");
+            return;
+        }
+
+        fetch("{{ url_for('recruiter_shortlist_candidate') }}", {
+            method: "POST",
+            credentials: "include",   // 🔥 THIS FIXES UNAUTHORIZED ISSUE
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                candidate_id: candidateId,
+                match_score: parseFloat(matchScore) || null,
+                job_id: null
+            }),
+        })
+
+        .then((res) => res.json())
+        .then((data) => {
+            alert(data.message || "Shortlist status updated");
+        })
+        .catch((err) => {
+            console.error(err);
+            alert("Error while shortlisting candidate.");
+        });
+    }
+});
+</script>
+</body>
+</html>

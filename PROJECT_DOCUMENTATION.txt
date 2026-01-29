@@ -1,0 +1,1963 @@
+================================================================================
+                  AI RECRUITMENT PLATFORM - COMPLETE PROJECT DOCUMENTATION
+================================================================================
+
+Project Name: CareerConnect - AI-Powered Recruitment Platform
+Description: A comprehensive web-based recruitment platform featuring AI-powered 
+             quiz generation, blockchain certificate verification, real-time chat,
+             personalized learning roadmaps, and intelligent candidate matching.
+
+Technology Stack:
+- Backend: Python Flask
+- Database: SQLite (SQLAlchemy ORM)
+- Real-time: Socket.IO (Eventlet)
+- Blockchain: Web3.py (Ganache/Ethereum)
+- Frontend: HTML, CSS, JavaScript
+- PDF Generation: ReportLab
+- Authentication: Flask-Login, Flask-Bcrypt
+
+================================================================================
+                               TABLE OF CONTENTS
+================================================================================
+
+1. PROJECT STRUCTURE
+2. CORE CONFIGURATION FILES
+3. DATABASE MODELS
+4. MAIN APPLICATION (app.py)
+5. BLOCKCHAIN INTEGRATION
+6. UTILITY SCRIPTS
+7. FILE CONNECTIONS & DATA FLOW
+8. FEATURES OVERVIEW
+
+================================================================================
+                           1. PROJECT STRUCTURE
+================================================================================
+
+Root Directory:
+├── app.py                          # Main Flask application
+├── config.py                       # Configuration settings
+├── models/
+│   └── model.py                    # Database models (SQLAlchemy)
+├── blockchain_integration.py       # Blockchain interface layer
+├── blockchain.py                   # Blockchain core logic
+├── scripts/                        # Utility scripts
+│   ├── add_java_fundamentals_quiz.py
+│   ├── add_python_fundamentals_quiz.py
+│   ├── initialize_courses.py
+│   └── verify_java_quiz.py
+├── templates/                      # HTML templates (not covered)
+├── static/                         # CSS, JS, images
+│   └── uploads/                    # User uploaded files
+├── instance/
+│   └── career_connect.db          # SQLite database
+└── requirements.txt                # Python dependencies
+
+================================================================================
+                        2. CORE CONFIGURATION FILES
+================================================================================
+
+--------------------------------------------------------------------------------
+FILE: config.py
+--------------------------------------------------------------------------------
+PURPOSE: Central configuration management for all application settings
+
+CLASSES:
+1. Config (Base Configuration Class)
+   - Contains all default settings
+   - Database configuration (SQLite)
+   - Upload directory paths
+   - Security settings
+   - Session management
+   - SocketIO configuration
+   - Blockchain settings
+   
+2. DevelopmentConfig (inherits Config)
+   - DEBUG = True
+   - Used during development
+   
+3. ProductionConfig (inherits Config)
+   - DEBUG = False
+   - SESSION_COOKIE_SECURE = True
+   - Used in production deployment
+   
+4. TestingConfig (inherits Config)
+   - In-memory database
+   - Used for unit testing
+
+KEY SETTINGS:
+- SECRET_KEY: Application secret for session encryption
+- SQLALCHEMY_DATABASE_URI: Database connection string (SQLite)
+- UPLOAD_DIR: Base directory for all uploads
+- RESUME_UPLOAD_FOLDER: Storage for candidate resumes
+- CERTIFICATE_UPLOAD_FOLDER: Generated certificates storage
+- PROFILE_IMAGE_UPLOAD_FOLDER: User profile images
+- COMPANY_LOGO_UPLOAD_FOLDER: Company logos
+- MAX_CONTENT_LENGTH: 16MB file upload limit
+- QUIZ_QUESTIONS_PER_ATTEMPT: 60 questions per quiz
+- MIN_PASS_PERCENTAGE: 60% minimum to pass
+- BLOCKCHAIN_NETWORK: Ganache (local blockchain)
+- GANACHE_URL: http://127.0.0.1:7545
+- CONTRACT_ADDRESS: Deployed smart contract address
+
+CONNECTIONS:
+- Used by: app.py (main application)
+- Used by: blockchain.py (blockchain settings)
+- Used by: All scripts (configuration import)
+
+================================================================================
+                            3. DATABASE MODELS
+================================================================================
+
+--------------------------------------------------------------------------------
+FILE: models/model.py
+--------------------------------------------------------------------------------
+PURPOSE: SQLAlchemy database models defining application data structure
+
+DATABASE MODELS:
+
+1. Recruiter (User model for company recruiters)
+   Fields:
+   - id: Integer (Primary Key)
+   - company_name: String(100)
+   - email: String(120) [Unique]
+   - password: String(200) [Hashed]
+   - designation: String(100)
+   - company_website: String(255)
+   - company_logo: String(255)
+   - company_description: Text
+   - role: String(50) default='recruiter'
+   - created_at: DateTime
+   
+   Relationships:
+   - interviews: One-to-many with Interview
+   - shortlists: One-to-many with Shortlist
+   - notifications_sent: One-to-many with Notification
+   
+   Methods:
+   - get_id(): Returns "recruiter_{id}" for Flask-Login
+
+2. Candidate (User model for job seekers)
+   Fields:
+   - id: Integer (Primary Key)
+   - first_name: String(100)
+   - last_name: String(100)
+   - email: String(120) [Unique]
+   - phone: String(15)
+   - password: String(200) [Hashed]
+   - education: String(100)
+   - experience: String(50)
+   - skills: Text
+   - bio: Text
+   - linkedin: String(255)
+   - resume: String(255)
+   - profile_image: String(255)
+   - privacy_setting: String(50) default='public'
+   - role: String(50) default='candidate'
+   - created_at: DateTime
+   
+   Relationships:
+   - quiz_attempts: One-to-many with QuizAttempt
+   - certificates: One-to-many with Certificate
+   - interviews: One-to-many with Interview
+   - notifications: One-to-many with Notification
+   - shortlisted_by: One-to-many with Shortlist
+   - candidate_courses: One-to-many with CandidateCourse
+   
+   Properties:
+   - full_name: Returns "first_name last_name"
+   
+   Methods:
+   - get_id(): Returns "candidate_{id}"
+   - get_highest_score(): Returns highest quiz score
+   - get_average_score(): Returns average of all quiz scores
+
+3. Admin (Administrator user model)
+   Fields:
+   - id: Integer (Primary Key)
+   - first_name: String(100)
+   - last_name: String(100)
+   - email: String(120) [Unique]
+   - password: String(200) [Hashed]
+   - role: String(50) default='admin'
+   - created_at: DateTime
+   
+   Methods:
+   - get_id(): Returns "admin_{id}"
+
+4. Job (Job postings by recruiters)
+   Fields:
+   - id: Integer (Primary Key)
+   - title: String(100)
+   - company: String(100)
+   - location: String(100)
+   - salary: String(50)
+   - skills_required: String(200)
+   - description: Text
+   - recruiter_id: Integer (Foreign Key -> Recruiter)
+   - created_at: DateTime
+   - is_active: Boolean default=True
+
+5. Quiz (Assessment tests created by admin)
+   Fields:
+   - id: Integer (Primary Key)
+   - title: String(200)
+   - description: Text
+   - category: String(100) (e.g., Python, Java, JavaScript)
+   - difficulty: String(50) default='medium'
+   - duration_minutes: Integer default=30
+   - passing_score: Integer default=60
+   - is_active: Boolean default=True
+   - created_by: Integer (Foreign Key -> Admin)
+   - created_at: DateTime
+   
+   Relationships:
+   - questions: One-to-many with QuizQuestion (cascade delete)
+   - attempts: One-to-many with QuizAttempt
+
+6. QuizQuestion (Individual questions in a quiz)
+   Fields:
+   - id: Integer (Primary Key)
+   - quiz_id: Integer (Foreign Key -> Quiz)
+   - question_text: Text
+   - option_a: String(500)
+   - option_b: String(500)
+   - option_c: String(500)
+   - option_d: String(500)
+   - correct_answer: String(1) [A, B, C, or D]
+   - level: Integer default=1 (difficulty level 1-6)
+   - skill: String(100) (e.g., Python, JavaScript)
+   - explanation: Text
+   - difficulty_weight: Float default=1.0
+   - created_at: DateTime
+
+7. QuizAttempt (Candidate's quiz taking session)
+   Fields:
+   - id: Integer (Primary Key)
+   - candidate_id: Integer (Foreign Key -> Candidate)
+   - quiz_id: Integer (Foreign Key -> Quiz)
+   - start_time: DateTime
+   - end_time: DateTime
+   - score: Float
+   - total_questions: Integer
+   - correct_answers: Integer
+   - time_taken_minutes: Integer
+   - is_completed: Boolean default=False
+   - selected_questions: Text (JSON array of question IDs)
+   - answers: Text (JSON object of answers)
+   
+   Relationships:
+   - certificate: One-to-one with Certificate
+
+8. Certificate (Generated certificates for passed quizzes)
+   Fields:
+   - id: Integer (Primary Key)
+   - candidate_id: Integer (Foreign Key -> Candidate)
+   - quiz_attempt_id: Integer (Foreign Key -> QuizAttempt)
+   - certificate_number: String(100) [Unique]
+   - issue_date: DateTime
+   - certificate_path: String(255)
+   - quiz_title: String(200)
+   - score: Float
+   - is_public: Boolean default=True
+   - blockchain_tx_hash: String(100)
+   - blockchain_cert_hash: String(200)
+   - blockchain_stored: Boolean default=False
+
+9. Interview (Scheduled interviews)
+   Fields:
+   - id: Integer (Primary Key)
+   - candidate_id: Integer (Foreign Key -> Candidate)
+   - recruiter_id: Integer (Foreign Key -> Recruiter)
+   - job_id: Integer (Foreign Key -> Job)
+   - technology: String(100)
+   - experience: String(50)
+   - scheduled_date: DateTime
+   - duration_minutes: Integer default=60
+   - interview_type: String(50)
+   - location: String(255)
+   - status: String(50) default='pending'
+   - notes: Text
+   - feedback: Text
+   - created_at: DateTime
+   - updated_at: DateTime
+   - reschedule_requested_by: String(50)
+   - reschedule_reason: Text
+   - original_date: DateTime
+
+10. ChatRoom (Chat channels for messaging)
+    Fields:
+    - id: Integer (Primary Key)
+    - name: String(200)
+    - room_type: String(50) default='direct' [direct/group]
+    - created_by: Integer (Foreign Key -> Candidate)
+    - created_at: DateTime
+    - is_active: Boolean default=True
+    - icon_color: String(7) default='#3b82f6'
+    - members: Text (JSON array of member IDs)
+    
+    Relationships:
+    - messages: One-to-many with Message
+
+11. Message (Chat messages)
+    Fields:
+    - id: Integer (Primary Key)
+    - chat_room_id: Integer (Foreign Key -> ChatRoom)
+    - sender_id: Integer
+    - sender_type: String(20) [candidate/recruiter]
+    - message_text: Text
+    - message_type: String(50) default='text'
+    - file_path: String(255)
+    - is_read: Boolean default=False
+    - created_at: DateTime
+
+12. Notification (System notifications)
+    Fields:
+    - id: Integer (Primary Key)
+    - recipient_id: Integer (Foreign Key -> Candidate)
+    - sender_id: Integer
+    - sender_type: String(20) [candidate/recruiter]
+    - notification_type: String(50)
+    - title: String(200)
+    - message: Text
+    - link: String(255)
+    - is_read: Boolean default=False
+    - created_at: DateTime
+
+13. FriendRequest (Friend requests between candidates)
+    Fields:
+    - id: Integer (Primary Key)
+    - sender_id: Integer (Foreign Key -> Candidate)
+    - receiver_id: Integer (Foreign Key -> Candidate)
+    - status: String(50) default='pending' [pending/accepted/declined]
+    - created_at: DateTime
+    - updated_at: DateTime
+    
+    Relationships:
+    - sender: Many-to-one with Candidate
+    - receiver: Many-to-one with Candidate
+
+14. Shortlist (Candidate shortlisting by recruiters)
+    Fields:
+    - id: Integer (Primary Key)
+    - recruiter_id: Integer (Foreign Key -> Recruiter)
+    - candidate_id: Integer (Foreign Key -> Candidate)
+    - job_id: Integer (Foreign Key -> Job)
+    - match_score: Float
+    - notes: Text
+    - status: String(50) default='shortlisted'
+    - created_at: DateTime
+    - updated_at: DateTime
+
+15. Course (Learning courses)
+    Fields:
+    - id: Integer (Primary Key)
+    - name: String(200) [Unique]
+    - description: Text
+    - category: String(100)
+    - icon: String(50) (emoji/icon identifier)
+    - is_active: Boolean default=True
+    - created_at: DateTime
+    
+    Relationships:
+    - candidate_courses: One-to-many with CandidateCourse
+
+16. CandidateCourse (Candidate's selected course & roadmap)
+    Fields:
+    - id: Integer (Primary Key)
+    - candidate_id: Integer (Foreign Key -> Candidate)
+    - course_id: Integer (Foreign Key -> Course)
+    - roadmap_data: Text (JSON roadmap structure)
+    - current_level: String(50) default='beginner'
+    - progress_percentage: Float default=0.0
+    - completed_steps: Text (JSON array of completed step IDs)
+    - started_at: DateTime
+    - updated_at: DateTime
+    - is_active: Boolean default=True
+    
+    Constraints:
+    - Unique constraint on (candidate_id, course_id)
+
+17. Project (Collaborative projects)
+    Fields:
+    - id: Integer (Primary Key)
+    - title: String(200)
+    - description: Text
+    - category: String(100)
+    - skills_required: Text
+    - max_members: Integer default=5
+    - created_by: Integer (Foreign Key -> Candidate)
+    - status: String(50) default='open'
+    - start_date: DateTime
+    - end_date: DateTime
+    - created_at: DateTime
+    - chat_room_id: Integer (Foreign Key -> ChatRoom)
+    
+    Relationships:
+    - members: One-to-many with ProjectMember
+
+18. ProjectMember (Project team members)
+    Fields:
+    - id: Integer (Primary Key)
+    - project_id: Integer (Foreign Key -> Project)
+    - candidate_id: Integer (Foreign Key -> Candidate)
+    - role: String(50) default='member'
+    - joined_at: DateTime
+    - contribution: Text
+    - is_active: Boolean default=True
+
+CONNECTIONS:
+- Used by: app.py (all CRUD operations)
+- Used by: blockchain_integration.py (Certificate model)
+- Used by: All scripts (database operations)
+
+================================================================================
+                        4. MAIN APPLICATION (app.py)
+================================================================================
+
+--------------------------------------------------------------------------------
+FILE: app.py (Main Flask Application - 3400+ lines)
+--------------------------------------------------------------------------------
+PURPOSE: Core application logic, routing, and business logic
+
+INITIALIZATION:
+1. Import all required modules and models
+2. Create Flask app instance
+3. Initialize extensions:
+   - Flask-Bcrypt (password hashing)
+   - SQLAlchemy (database ORM)
+   - Flask-Login (user session management)
+   - Socket.IO (real-time chat)
+
+HELPER FUNCTIONS:
+
+1. load_user(user_id)
+   - Flask-Login user loader
+   - Parses user_id format: "role_id" (e.g., "candidate_1")
+   - Returns appropriate user object (Candidate/Admin/Recruiter)
+   - Sets session role
+
+2. compute_match_score(candidate, required_skills, min_experience)
+   - Calculates candidate-job matching score
+   - Components:
+     * Skill match percentage
+     * Experience score (normalized)
+     * Quiz score (highest)
+   - Returns: Float (0-100)
+
+3. get_unread_notifications()
+   - Gets count of unread notifications for current user
+   - Returns: Integer
+
+4. send_notification(candidate_id, sender_id, sender_type, notif_type, 
+                     title, message, link)
+   - Creates new notification in database
+   - Parameters: recipient, sender info, notification details
+   - Returns: Boolean (success/failure)
+
+5. create_upload_folders()
+   - Ensures all upload directories exist
+   - Creates folders if missing:
+     * resumes/
+     * profile_images/
+     * certificates/
+     * company_logos/
+     * project_files/
+
+6. ensure_admin_columns()
+   - Database migration helper
+   - Adds missing columns to Admin table if needed
+   - Handles database schema evolution
+
+7. allowed_file(filename, allowed_extensions_set)
+   - Validates file extensions
+   - Parameters: filename, set of allowed extensions
+   - Returns: Boolean
+
+8. generate_certificate(attempt)
+   - Generates PDF certificate for passed quiz
+   - Creates professional certificate with:
+     * Candidate name
+     * Quiz title
+     * Score
+     * Certificate number
+     * Issue date
+     * QR code for verification
+   - Stores certificate on blockchain
+   - Returns: Certificate object or None
+
+ROUTE CATEGORIES:
+
+A. AUTHENTICATION ROUTES:
+
+1. @app.route("/") - home()
+   - Landing page
+   - Shows login/register options
+
+2. @app.route("/login", methods=["GET", "POST"]) - login()
+   - Multi-role login (Candidate/Recruiter/Admin)
+   - Password verification with bcrypt
+   - Session management
+   - Redirects to appropriate dashboard
+
+3. @app.route("/register-candidate", methods=["GET", "POST"])
+   - Candidate registration
+   - Validates email uniqueness
+   - Uploads resume (required)
+   - Uploads profile image (optional)
+   - Password hashing
+   - Creates Candidate record
+
+4. @app.route("/register-recruiter", methods=["GET", "POST"])
+   - Recruiter registration
+   - Company information
+   - Uploads company logo (optional)
+   - Creates Recruiter record
+
+5. @app.route("/register-admin", methods=["GET", "POST"])
+   - Admin registration (restricted)
+   - Creates Admin record
+
+6. @app.route("/logout") - logout()
+   - Logs out current user
+   - Clears session
+   - Redirects to home
+
+B. CANDIDATE ROUTES:
+
+1. @app.route("/candidate-dashboard") - candidate_dashboard()
+   - Main candidate dashboard
+   - Shows:
+     * Quiz statistics
+     * Certificates count
+     * Friend requests
+     * Chat rooms
+     * Recommended jobs
+     * Current learning roadmap
+     * Notifications
+   - Loads all candidate data for dashboard display
+
+2. @app.route("/candidate/update_profile", methods=["GET", "POST"])
+   - Update candidate profile information
+   - Handles file uploads (resume, profile image)
+   - Updates database record
+
+3. @app.route("/candidate/quizzes") - candidate_quizzes()
+   - Lists all available quizzes
+   - Filters by category, difficulty
+   - Shows attempt history
+   - Displays quiz details
+
+4. @app.route("/candidate/quiz/<quiz_id>/start", methods=["GET", "POST"])
+   - Quiz start page
+   - Shows quiz information
+   - Starts new attempt on POST
+
+5. @app.route("/candidate/quiz/<quiz_id>/attempt")
+   - Initiates quiz attempt
+   - Selects random questions
+   - Creates QuizAttempt record
+   - Redirects to take_quiz
+
+6. @app.route("/candidate/quiz/attempt/<attempt_id>", methods=["GET", "POST"])
+   - Quiz taking interface
+   - Displays questions one by one or all at once
+   - Handles answer submission
+   - Calculates score
+   - Generates certificate if passed
+   - Updates roadmap progress automatically
+
+7. @app.route("/candidate/quiz/result/<attempt_id>")
+   - Shows quiz results
+   - Displays:
+     * Score
+     * Correct/incorrect answers
+     * Explanations
+     * Certificate (if passed)
+
+8. @app.route("/candidate/certificates") - candidate_certificates()
+   - Lists all earned certificates
+   - Shows blockchain verification status
+   - Download links
+
+9. @app.route("/candidate/analytics") - candidate_analytics()
+   - Performance analytics
+   - Charts and graphs
+   - Progress tracking
+
+10. @app.route("/candidate/recommended-jobs")
+    - Lists job recommendations
+    - Based on skills matching
+
+11. @app.route("/candidate/apply-job/<job_id>", methods=["POST"])
+    - Apply for a job
+    - Creates Shortlist record with status 'applied'
+    - Sends notification to recruiter
+
+12. @app.route("/candidate/notifications")
+    - View all notifications
+    - Mark as read functionality
+
+13. @app.route("/candidate/change-password", methods=["POST"])
+    - Change password
+    - Validates old password
+    - Updates with new hashed password
+
+14. @app.route("/candidate/delete-account", methods=["POST"])
+    - Delete candidate account
+    - Removes all related data
+
+C. CANDIDATE CHAT ROUTES:
+
+1. @app.route("/candidate/send-friend-request/<receiver_id>", POST)
+   - Send friend request to another candidate
+   - Creates FriendRequest record
+
+2. @app.route("/candidate/accept-friend-request/<request_id>", POST)
+   - Accept friend request
+   - Updates request status to 'accepted'
+   - Creates chat room between users
+
+3. @app.route("/candidate/decline-friend-request/<request_id>", POST)
+   - Decline friend request
+   - Updates status to 'declined'
+
+4. @app.route("/candidate/create_chat/<recipient_id>", POST)
+   - Create direct chat room
+   - Adds both users as members
+
+5. @app.route("/candidate/create_group_chat", POST)
+   - Create group chat
+   - Accepts: name, member_ids
+   - Creates ChatRoom with type='group'
+
+6. @app.route("/candidate/send_message/<room_id>", POST)
+   - Send message in chat room
+   - Creates Message record
+   - Emits Socket.IO event to other users
+
+7. @app.route("/candidate/get_chat_messages/<room_id>")
+   - Get all messages in a chat room
+   - Returns JSON array of messages
+
+8. @app.route("/candidate/delete_chat/<chat_id>", DELETE)
+   - Delete chat room
+   - Removes all messages
+   - Only if user is member
+
+9. @app.route("/candidate/delete_group_chat/<group_id>", DELETE)
+   - Delete group chat
+   - Removes all messages and room
+
+10. @app.route("/candidate/get_group_members/<group_id>")
+    - Get list of group members
+    - Returns JSON array
+
+SOCKET.IO EVENTS:
+
+1. @socketio.on('join_room')
+   - User joins a chat room
+   - Parameters: room_id
+   - Adds user to Socket.IO room
+
+2. @socketio.on('leave_room')
+   - User leaves a chat room
+   - Parameters: room_id
+   - Removes user from Socket.IO room
+
+3. @socketio.on('send_message')
+   - Real-time message sending
+   - Broadcasts to all room members
+   - Parameters: room_id, message
+
+D. LEARNING ROADMAP ROUTES:
+
+1. @app.route("/candidate/select-course", POST)
+   - Select a learning course
+   - Generates AI roadmap
+   - Creates CandidateCourse record
+   - Returns: JSON with roadmap data
+
+2. @app.route("/candidate/roadmap")
+   - View current learning roadmap
+   - Shows:
+     * Course details
+     * Progress percentage
+     * Completed steps
+     * Timeline view with all levels
+
+3. @app.route("/candidate/roadmap/update-progress", POST)
+   - Update roadmap progress
+   - Called automatically after quiz completion
+   - Matches quiz titles with roadmap steps
+   - Updates progress percentage and level
+
+4. @app.route("/candidate/courses")
+   - Get available courses
+   - Returns: JSON array of courses
+
+AI ROADMAP GENERATION:
+
+Function: generate_ai_roadmap(course_name, candidate_skills, candidate_experience)
+- Generates personalized learning path
+- Structure: 4 levels (Beginner → Intermediate → Advanced → Expert)
+- Each step contains:
+  * Title and description
+  * Duration estimate
+  * Learning resources
+  * Associated quizzes
+- Detailed roadmaps for: Python, JavaScript
+- Generic template for other courses
+- Returns: JSON roadmap structure
+
+Function: _update_roadmap_progress(candidate_id)
+- Internal function for progress tracking
+- Matches completed quizzes with roadmap steps
+- Calculates progress percentage
+- Determines current level
+- Updates CandidateCourse record
+- Returns: Progress data JSON
+
+E. RECRUITER ROUTES:
+
+1. @app.route("/recruiter/dashboard")
+   - Main recruiter dashboard
+   - Shows:
+     * Posted jobs
+     * Shortlisted candidates
+     * Scheduled interviews
+     * Statistics
+
+2. @app.route("/recruiter/add-job", POST)
+   - Post new job
+   - Fields: title, location, salary, skills, description
+   - Creates Job record
+
+3. @app.route("/recruiter/edit-job/<job_id>", POST)
+   - Edit existing job
+   - Updates Job record
+
+4. @app.route("/recruiter/delete-job/<job_id>")
+   - Delete job posting
+   - Removes Job record
+
+5. @app.route("/recruiter/search-candidates")
+   - Search candidates
+   - Filters: skills, experience, education
+   - Ranking by match score
+   - Shows matching candidates
+
+6. @app.route("/recruiter/shortlist-candidate", POST)
+   - Shortlist a candidate
+   - Creates Shortlist record
+   - Sends notification to candidate
+
+7. @app.route("/recruiter/hire/<candidate_id>", POST)
+   - Mark candidate as hired
+   - Updates Shortlist status to 'hired'
+   - Sends notification
+
+8. @app.route("/recruiter/reject/<candidate_id>", POST)
+   - Reject candidate
+   - Updates Shortlist status to 'rejected'
+   - Sends notification
+
+9. @app.route("/recruiter/remove-shortlist/<candidate_id>", DELETE)
+   - Remove from shortlist
+   - Deletes Shortlist record
+
+10. @app.route("/recruiter/schedule-interview", POST)
+    - Schedule interview with candidate
+    - Creates Interview record
+    - Sends notification
+
+11. @app.route("/recruiter/interview/edit/<interview_id>", POST)
+    - Edit interview details
+    - Updates Interview record
+
+12. @app.route("/recruiter/interview/delete/<interview_id>")
+    - Delete interview
+    - Removes Interview record
+
+13. @app.route("/recruiter/update-profile", POST)
+    - Update recruiter profile
+    - Handles company logo upload
+
+14. @app.route("/recruiter/change-password", POST)
+    - Change recruiter password
+
+15. @app.route("/recruiter/delete-account", POST)
+    - Delete recruiter account
+
+F. ADMIN ROUTES:
+
+1. @app.route("/admin_dashboard")
+   - Main admin dashboard
+   - Shows:
+     * All quizzes
+     * User statistics
+     * System overview
+
+2. @app.route("/admin/quizzes")
+   - Manage all quizzes
+   - List, edit, delete quizzes
+
+3. @app.route("/admin/create-quiz", POST)
+   - Create new quiz
+   - Fields: title, description, category, difficulty, duration
+   - Creates Quiz record
+
+4. @app.route("/admin/quiz/<quiz_id>/add-questions", POST)
+   - Add questions to quiz
+   - Fields: question_text, options (A,B,C,D), correct_answer, level
+   - Creates QuizQuestion record
+
+5. @app.route("/admin/question/<question_id>/edit", POST)
+   - Edit quiz question
+   - Updates QuizQuestion record
+
+6. @app.route("/admin/question/<question_id>/delete", POST)
+   - Delete quiz question
+   - Removes QuizQuestion record
+
+7. @app.route("/admin/quiz/<quiz_id>/toggle-status", POST)
+   - Activate/deactivate quiz
+   - Toggles is_active field
+
+8. @app.route("/admin/quiz/<quiz_id>/delete", POST)
+   - Delete entire quiz
+   - Cascades to delete all questions
+
+G. CERTIFICATE ROUTES:
+
+1. @app.route("/certificate/download/<cert_id>")
+   - Download certificate PDF
+   - Returns: PDF file
+
+HELPER FUNCTION - QUIZ QUESTION SELECTION:
+
+Function: select_questions_for_quiz(quiz, candidate)
+- Selects random questions for quiz attempt
+- Distribution:
+  * 40% Level 1 (Easy)
+  * 30% Level 2 (Medium)
+  * 20% Level 3 (Hard)
+  * 10% Level 4+ (Expert)
+- Ensures variety in difficulty
+- Returns: List of QuizQuestion objects
+
+CONNECTIONS:
+- Uses: models/model.py (all models)
+- Uses: config.py (settings)
+- Uses: blockchain_integration.py (certificate storage)
+- Serves: All HTML templates
+- Exposes: REST API endpoints
+- Handles: Socket.IO events
+
+================================================================================
+                        5. BLOCKCHAIN INTEGRATION
+================================================================================
+
+--------------------------------------------------------------------------------
+FILE: blockchain.py (Core Blockchain Logic)
+--------------------------------------------------------------------------------
+PURPOSE: Manages Ethereum/Ganache blockchain connection and smart contract 
+         interaction for certificate verification
+
+CLASS: BlockchainManager
+
+ATTRIBUTES:
+- web3: Web3 instance (connection to blockchain)
+- contract: Smart contract instance
+- contract_address: Deployed contract address
+- abi: Contract ABI (Application Binary Interface)
+- account: Blockchain account address
+- private_key: Private key for transactions
+
+METHODS:
+
+1. __init__()
+   - Initializes BlockchainManager
+   - Loads deployment info
+   - Connects to Ganache
+
+2. load_deployment_info()
+   - Reads contract_deployment.json
+   - Loads: contract_address, ABI
+   - Returns: None
+
+3. connect_to_ganache()
+   - Establishes connection to Ganache blockchain
+   - URL: http://127.0.0.1:7545 (default)
+   - Gets account from private key
+   - Initializes smart contract instance
+   - Returns: None
+
+4. is_connected()
+   - Checks blockchain connection status
+   - Returns: Boolean
+
+5. generate_certificate_hash(certificate_data)
+   - Creates SHA-256 hash of certificate data
+   - Used for blockchain verification
+   - Parameters: certificate_data (dict)
+   - Returns: String (hex hash)
+
+6. store_certificate_on_blockchain(certificate_data)
+   - Stores certificate on Ethereum blockchain
+   - Process:
+     1. Generate certificate hash
+     2. Create transaction
+     3. Sign transaction with private key
+     4. Send transaction to blockchain
+     5. Wait for confirmation
+   - Parameters: certificate_data (dict)
+   - Returns: dict with {success, tx_hash, certificate_hash, error}
+
+7. verify_certificate(certificate_number)
+   - Verifies certificate from blockchain
+   - Calls smart contract's verify function
+   - Parameters: certificate_number (string)
+   - Returns: dict with {verified, blockchain_data, error}
+
+8. get_certificate_by_number(certificate_number)
+   - Retrieves certificate details from blockchain
+   - Parameters: certificate_number (string)
+   - Returns: dict with certificate information
+
+BLOCKCHAIN TRANSACTION FLOW:
+1. Certificate generated in app.py
+2. blockchain_integration.py calls store_certificate_on_blockchain()
+3. BlockchainManager generates hash
+4. Transaction created and signed
+5. Transaction sent to Ganache
+6. Transaction hash stored in database
+7. Certificate becomes verifiable on blockchain
+
+CONNECTIONS:
+- Used by: blockchain_integration.py
+- Uses: config.py (blockchain settings)
+- Interacts with: Ganache blockchain
+- Smart Contract: CertificateStorage.sol
+
+--------------------------------------------------------------------------------
+FILE: blockchain_integration.py (Integration Layer)
+--------------------------------------------------------------------------------
+PURPOSE: Bridge between Flask app and blockchain module
+
+FUNCTIONS:
+
+1. store_certificate_on_blockchain(certificate)
+   - High-level function for certificate storage
+   - Parameters: Certificate model instance
+   - Process:
+     1. Checks blockchain connection
+     2. Prepares certificate data
+     3. Calls blockchain_manager.store_certificate_on_blockchain()
+     4. Updates Certificate record with blockchain info
+     5. Commits to database
+   - Returns: dict with result
+   - Called by: generate_certificate() in app.py
+
+2. verify_certificate_from_blockchain(certificate_number)
+   - Verifies certificate authenticity
+   - Parameters: certificate_number (string)
+   - Calls: blockchain_manager.verify_certificate()
+   - Returns: dict with verification result
+
+3. get_blockchain_status()
+   - Gets current blockchain connection status
+   - Returns: dict with {connected, network, contract_address}
+   - Used by: Admin dashboard
+
+CONNECTIONS:
+- Used by: app.py (certificate generation)
+- Uses: blockchain.py (BlockchainManager)
+- Uses: models/model.py (Certificate model)
+
+SMART CONTRACT (CertificateStorage.sol):
+- Language: Solidity
+- Purpose: Store and verify certificates on blockchain
+- Functions:
+  * storeCertificate(string certificateNumber, string dataHash)
+  * verifyCertificate(string certificateNumber)
+  * getCertificate(string certificateNumber)
+- Deployment: Local Ganache blockchain
+
+================================================================================
+                           6. UTILITY SCRIPTS
+================================================================================
+
+--------------------------------------------------------------------------------
+FILE: scripts/add_java_fundamentals_quiz.py
+--------------------------------------------------------------------------------
+PURPOSE: Adds Java Fundamentals quiz with 60 pre-defined questions
+
+FUNCTION: add_java_fundamentals_quiz()
+- Creates Quiz record:
+  * Title: "Java Fundamentals"
+  * Category: "Java"
+  * Difficulty: "hard"
+  * Level: 2
+  * Duration: 90 minutes
+  * Passing Score: 70%
+- Adds 60 questions:
+  * Questions 1-15: Correct Answer = A
+  * Questions 16-30: Correct Answer = B
+  * Questions 31-45: Correct Answer = C
+  * Questions 46-60: Correct Answer = D
+- Topics: Java basics, OOP, collections, exceptions, threads
+- Usage: python scripts/add_java_fundamentals_quiz.py
+
+CONNECTIONS:
+- Uses: models/model.py (Quiz, QuizQuestion, Admin)
+- Uses: config.py (database config)
+
+--------------------------------------------------------------------------------
+FILE: scripts/add_python_fundamentals_quiz.py
+--------------------------------------------------------------------------------
+PURPOSE: Adds Python Fundamentals quiz with questions
+
+FUNCTION: add_python_fundamentals_quiz()
+- Similar to Java quiz script
+- Creates Python quiz with multiple difficulty levels
+- Topics: Python syntax, data structures, OOP, libraries
+
+--------------------------------------------------------------------------------
+FILE: scripts/initialize_courses.py
+--------------------------------------------------------------------------------
+PURPOSE: Initialize default courses in database
+
+FUNCTION: initialize_courses()
+- Adds default courses:
+  1. Python 🐍
+  2. JavaScript 📜
+  3. Java ☕
+  4. C++ ⚙️
+  5. Data Science 📊
+  6. Web Development 🌐
+  7. Machine Learning 🤖
+  8. Cloud Computing ☁️
+- Each course has: name, description, category, icon
+- Usage: python scripts/initialize_courses.py
+
+CONNECTIONS:
+- Uses: models/model.py (Course)
+- Uses: config.py
+
+--------------------------------------------------------------------------------
+FILE: scripts/verify_java_quiz.py
+--------------------------------------------------------------------------------
+PURPOSE: Verify Java Fundamentals quiz was created correctly
+
+FUNCTION: Verification script
+- Checks if quiz exists
+- Counts questions
+- Verifies question distribution by correct answer
+- Displays quiz details
+- Usage: python scripts/verify_java_quiz.py
+
+--------------------------------------------------------------------------------
+FILE: scripts/clear_quizzes.py
+--------------------------------------------------------------------------------
+PURPOSE: Delete all quizzes from database (utility for testing)
+
+FUNCTION: clear_all_quizzes()
+- Deletes all Quiz records
+- Cascades to delete all QuizQuestion records
+- WARNING: Irreversible operation
+
+--------------------------------------------------------------------------------
+FILE: scripts/migrate_quiz_difficulties.py
+--------------------------------------------------------------------------------
+PURPOSE: Database migration for quiz difficulty field
+
+FUNCTION: Migrate quiz difficulty settings
+- Adds difficulty column if missing
+- Sets default values
+- Updates existing records
+
+================================================================================
+                   7. FILE CONNECTIONS & DATA FLOW
+================================================================================
+
+APPLICATION STARTUP FLOW:
+1. app.py imports config.py → Loads configuration
+2. app.py imports models/model.py → Defines database structure
+3. app.py initializes Flask app with Config
+4. SQLAlchemy initialized with database URI
+5. Flask-Login initialized with user_loader
+6. Socket.IO initialized for real-time chat
+7. blockchain.py connects to Ganache
+8. create_upload_folders() ensures directory structure
+9. App listens on port 5000
+
+USER REGISTRATION FLOW (Candidate):
+1. User submits registration form
+2. app.py: register_candidate() route
+3. Validates email uniqueness (queries Candidate model)
+4. Uploads resume file to RESUME_UPLOAD_FOLDER
+5. Uploads profile image to PROFILE_IMAGE_UPLOAD_FOLDER
+6. Hashes password with bcrypt
+7. Creates Candidate record in database
+8. Redirects to login
+
+USER LOGIN FLOW:
+1. User submits login form
+2. app.py: login() route
+3. Queries Candidate/Recruiter/Admin by email
+4. Verifies password with bcrypt
+5. Flask-Login creates session
+6. Stores user_id and role in session
+7. Redirects to appropriate dashboard
+
+QUIZ TAKING FLOW:
+1. Candidate views available quizzes
+2. Clicks "Start Quiz"
+3. app.py: start_quiz() creates QuizAttempt
+4. select_questions_for_quiz() selects random questions
+5. Questions stored in attempt.selected_questions (JSON)
+6. Candidate answers questions
+7. app.py: take_quiz() (POST) receives answers
+8. Calculates score
+9. Updates QuizAttempt with score and completion
+10. If passed (score >= 70%):
+    a. generate_certificate() creates PDF
+    b. Stores certificate file
+    c. blockchain_integration.store_certificate_on_blockchain()
+    d. Updates Certificate record with blockchain_tx_hash
+11. _update_roadmap_progress() updates learning progress
+12. Redirects to result page
+
+CERTIFICATE GENERATION & BLOCKCHAIN FLOW:
+1. Quiz passed (score >= passing_score)
+2. app.py: generate_certificate(attempt)
+3. Creates Certificate record in database
+4. Generates unique certificate number (CERT-XXXXXXXX)
+5. Uses ReportLab to create PDF with:
+   - Candidate name
+   - Quiz title
+   - Score
+   - Issue date
+   - Certificate number
+   - QR code for verification
+6. Saves PDF to CERTIFICATE_UPLOAD_FOLDER
+7. Calls blockchain_integration.store_certificate_on_blockchain(certificate)
+8. blockchain_integration.py:
+   - Prepares certificate data dict
+   - Calls blockchain_manager.store_certificate_on_blockchain()
+9. blockchain.py:
+   - Generates SHA-256 hash of certificate data
+   - Creates Ethereum transaction
+   - Signs with private key
+   - Sends to Ganache blockchain
+   - Returns transaction hash
+10. Certificate.blockchain_tx_hash updated
+11. Certificate.blockchain_stored = True
+12. Database committed
+
+JOB APPLICATION FLOW:
+1. Candidate views recommended jobs
+2. Clicks "Apply"
+3. app.py: candidate_apply_job(job_id)
+4. Creates Shortlist record:
+   - candidate_id
+   - job_id
+   - recruiter_id
+   - status = 'applied'
+5. Sends notification to recruiter
+6. Notification stored in database
+7. Returns success response
+
+RECRUITER SHORTLISTING FLOW:
+1. Recruiter searches candidates
+2. Filters by skills, experience
+3. app.py: recruiter_search_candidates()
+4. Queries Candidate model
+5. Calculates match_score for each candidate
+6. Sorts by match_score (descending)
+7. Displays ranked candidates
+8. Recruiter clicks "Shortlist"
+9. app.py: recruiter_shortlist_candidate()
+10. Creates/updates Shortlist record
+11. status = 'shortlisted'
+12. Sends notification to candidate
+
+CHAT FLOW (Real-time):
+1. Candidate sends friend request
+2. app.py: send_friend_request() creates FriendRequest
+3. Receiver accepts request
+4. app.py: accept_friend_request()
+   - Updates FriendRequest.status = 'accepted'
+   - Creates ChatRoom with type='direct'
+   - Adds both users to members (JSON array)
+5. Users open chat
+6. Frontend connects to Socket.IO
+7. Socket.IO: join_room event
+8. User sends message
+9. app.py: send_message() creates Message record
+10. Socket.IO emits 'new_message' to room
+11. All room members receive message in real-time
+
+LEARNING ROADMAP FLOW:
+1. Candidate selects course from dropdown
+2. app.py: select_course() (POST)
+3. Calls generate_ai_roadmap(course_name, skills, experience)
+4. AI generates roadmap:
+   - 4 levels (Beginner → Expert)
+   - 16 steps total
+   - Each step: title, description, duration, resources, quizzes
+5. Creates CandidateCourse record:
+   - roadmap_data (JSON)
+   - current_level = 'beginner'
+   - progress_percentage = 0.0
+6. Returns roadmap JSON to frontend
+7. Frontend displays timeline view
+8. Candidate takes quizzes
+9. After quiz completion:
+   - _update_roadmap_progress() called automatically
+   - Matches quiz title with roadmap steps
+   - Updates completed_steps (JSON array)
+   - Recalculates progress_percentage
+   - Updates current_level
+10. Frontend reflects updated progress
+
+FILE UPLOAD FLOW:
+1. User selects file in form
+2. Form submitted with enctype="multipart/form-data"
+3. app.py receives file in request.files
+4. allowed_file() validates extension
+5. secure_filename() sanitizes filename
+6. Unique timestamp prefix added to filename
+7. File saved to appropriate upload folder
+8. Filename stored in database
+9. File accessible via /static/uploads/category/filename
+
+NOTIFICATION FLOW:
+1. Event occurs (shortlist, interview, etc.)
+2. send_notification() called with details
+3. Creates Notification record:
+   - recipient_id
+   - sender_id, sender_type
+   - notification_type
+   - title, message
+   - link
+   - is_read = False
+4. get_unread_notifications() counts unread
+5. Badge displayed on dashboard
+6. Candidate clicks notification icon
+7. app.py: candidate_notifications()
+8. Marks notifications as read
+9. Displays notification list
+
+DATABASE QUERY PATTERNS:
+- User authentication: User.query.filter_by(email=email).first()
+- Get quiz attempts: QuizAttempt.query.filter_by(candidate_id=id).all()
+- Join query: QuizAttempt.query.join(Quiz).filter(...)
+- Relationship access: candidate.quiz_attempts (automatic join)
+- Cascade delete: Quiz deleted → All QuizQuestions deleted automatically
+
+SESSION MANAGEMENT:
+- Flask-Login stores user_id in session
+- session['role'] stores user type (candidate/recruiter/admin)
+- @login_required decorator protects routes
+- current_user provides access to logged-in user
+- logout_user() clears session
+
+SECURITY MEASURES:
+- Password hashing with bcrypt
+- Session encryption with SECRET_KEY
+- File extension validation
+- SQL injection prevention (SQLAlchemy ORM)
+- CSRF protection (Flask built-in)
+- Secure file naming (secure_filename)
+- Private key stored in environment variables
+
+================================================================================
+                           8. FEATURES OVERVIEW
+================================================================================
+
+CORE FEATURES:
+
+1. MULTI-ROLE AUTHENTICATION
+   - Three user types: Candidate, Recruiter, Admin
+   - Separate registration and login flows
+   - Role-based access control
+   - Password hashing and validation
+
+2. CANDIDATE PROFILE MANAGEMENT
+   - Personal information
+   - Skills and experience
+   - Resume upload
+   - Profile picture
+   - LinkedIn integration
+   - Bio and portfolio
+
+3. ADAPTIVE QUIZ SYSTEM
+   - Multiple categories (Python, Java, JavaScript, etc.)
+   - Difficulty levels (Easy, Medium, Hard)
+   - Question levels (1-6)
+   - Random question selection
+   - Timed quizzes (30-90 minutes)
+   - Automatic scoring
+   - Detailed results with explanations
+   - Performance analytics
+
+4. CERTIFICATE GENERATION
+   - Professional PDF certificates
+   - QR code for verification
+   - Unique certificate numbers
+   - Blockchain-backed verification
+   - Downloadable certificates
+   - Public/private visibility options
+
+5. BLOCKCHAIN CERTIFICATE VERIFICATION
+   - Ethereum/Ganache integration
+   - Smart contract storage
+   - Immutable certificate records
+   - Tamper-proof verification
+   - Transaction hash tracking
+   - Decentralized certificate registry
+
+6. PERSONALIZED LEARNING ROADMAPS
+   - AI-generated learning paths
+   - Course selection (Python, JavaScript, Java, etc.)
+   - Four learning levels:
+     * Beginner
+     * Intermediate
+     * Advanced
+     * Expert
+   - Timeline view with milestones
+   - Progress tracking (percentage)
+   - Automatic updates based on quiz completion
+   - Step-by-step guidance
+   - Resource recommendations
+   - Quiz integration
+
+7. INTELLIGENT JOB MATCHING
+   - Skill-based matching algorithm
+   - Experience weighting
+   - Quiz score consideration
+   - Match score calculation (0-100)
+   - Recommended jobs for candidates
+   - Candidate ranking for recruiters
+
+8. JOB POSTING & MANAGEMENT
+   - Create job listings
+   - Edit/delete jobs
+   - Job details (salary, location, skills, description)
+   - Active/inactive status
+   - Application tracking
+
+9. CANDIDATE SHORTLISTING
+   - Recruiter can shortlist candidates
+   - Status tracking (applied, shortlisted, hired, rejected)
+   - Match score display
+   - Notes and feedback
+   - Batch operations
+
+10. INTERVIEW SCHEDULING
+    - Schedule interviews with candidates
+    - Date, time, duration
+    - Interview type (technical, HR, panel)
+    - Location/link
+    - Interview status (pending, completed, cancelled)
+    - Reschedule functionality
+    - Notes and feedback
+
+11. REAL-TIME CHAT SYSTEM
+    - Direct messaging between candidates
+    - Group chat support
+    - Friend request system
+    - Chat room creation
+    - Message history
+    - Socket.IO for real-time delivery
+    - Online status indicators
+    - File sharing (future)
+    - Read receipts
+
+12. NOTIFICATION SYSTEM
+    - In-app notifications
+    - Notification types:
+      * Job application
+      * Shortlist
+      * Interview scheduled
+      * Friend request
+      * Certificate issued
+    - Unread count badges
+    - Mark as read
+    - Notification history
+
+13. SEARCH & FILTERING
+    - Search candidates by skills
+    - Filter by experience level
+    - Filter by education
+    - Sort by match score
+    - Advanced search options
+
+14. ANALYTICS & REPORTS
+    - Quiz performance statistics
+    - Average scores
+    - Time spent learning
+    - Certificates earned
+    - Progress tracking
+    - Charts and graphs
+
+15. FILE MANAGEMENT
+    - Resume uploads (PDF, DOC, DOCX)
+    - Profile images (PNG, JPG, JPEG, GIF)
+    - Company logos
+    - Certificate PDFs
+    - Secure file storage
+    - File size limits (16MB)
+
+16. ADMIN PANEL
+    - User management
+    - Quiz creation and management
+    - Question bank management
+    - System statistics
+    - Content moderation
+
+17. SECURITY FEATURES
+    - Password hashing (bcrypt)
+    - Session management
+    - CSRF protection
+    - File validation
+    - SQL injection prevention
+    - XSS protection
+
+18. RESPONSIVE DESIGN
+    - Mobile-friendly interface
+    - Adaptive layouts
+    - Touch-optimized controls
+
+ADVANCED FEATURES:
+
+1. AI ROADMAP GENERATION
+   - Intelligent course paths
+   - Personalized to candidate's skill level
+   - Dynamic step generation
+   - Resource curation
+   - Quiz integration
+   - Progress-based level advancement
+
+2. BLOCKCHAIN INTEGRATION
+   - Certificate storage on blockchain
+   - Cryptographic verification
+   - Transaction tracking
+   - Decentralized certificate registry
+   - QR code verification
+
+3. REAL-TIME COMMUNICATION
+   - WebSocket-based chat
+   - Instant message delivery
+   - Typing indicators
+   - Online presence
+   - Group conversations
+
+4. INTELLIGENT MATCHING
+   - Multi-factor scoring algorithm
+   - Skill similarity calculation
+   - Experience normalization
+   - Quiz performance weighting
+   - Dynamic ranking
+
+5. AUTOMATED PROGRESS TRACKING
+   - Quiz-based roadmap updates
+   - Automatic step completion
+   - Progress percentage calculation
+   - Level advancement
+   - Achievement unlocking
+
+TECHNICAL FEATURES:
+
+1. DATABASE DESIGN
+   - Normalized schema
+   - Foreign key relationships
+   - Cascade deletes
+   - Indexes for performance
+   - JSON field support
+
+2. API ENDPOINTS
+   - RESTful design
+   - JSON responses
+   - Error handling
+   - Authentication required
+   - CORS support
+
+3. FILE HANDLING
+   - Secure file uploads
+   - Organized folder structure
+   - Unique filename generation
+   - Extension validation
+   - Size limits
+
+4. SESSION MANAGEMENT
+   - Secure session cookies
+   - Configurable lifetime (7 days)
+   - HTTPONLY flags
+   - SAMESITE protection
+
+5. LOGGING
+   - Application logging
+   - Error tracking
+   - Activity monitoring
+   - Debug information
+
+6. CONFIGURATION
+   - Environment-based config
+   - Development/Production modes
+   - Configurable settings
+   - Secret key management
+
+================================================================================
+                            DATA FLOW DIAGRAMS
+================================================================================
+
+QUIZ TAKING DATA FLOW:
+┌─────────────┐
+│  Candidate  │
+└──────┬──────┘
+       │ 1. Click "Start Quiz"
+       ▼
+┌──────────────────┐
+│ app.py:          │
+│ start_quiz()     │──2. Select random questions
+└────────┬─────────┘
+         │ 3. Create QuizAttempt
+         ▼
+┌────────────────────┐
+│ Database:          │
+│ QuizAttempt table  │
+└──────────┬─────────┘
+           │ 4. Display questions
+           ▼
+┌─────────────────────┐
+│  Candidate          │
+│  answers questions  │
+└──────────┬──────────┘
+           │ 5. Submit answers
+           ▼
+┌──────────────────────┐
+│ app.py:              │
+│ take_quiz() (POST)   │──6. Calculate score
+└───────────┬──────────┘
+            │
+            ├─7. If passed → generate_certificate()
+            │                      │
+            │                      ▼
+            │              ┌────────────────────────┐
+            │              │ blockchain_integration │
+            │              │ store_certificate()    │
+            │              └────────┬───────────────┘
+            │                       │
+            │                       ▼
+            │              ┌─────────────────────┐
+            │              │ blockchain.py       │
+            │              │ store_on_chain()    │
+            │              └────────┬────────────┘
+            │                       │
+            │                       ▼
+            │              ┌─────────────────────┐
+            │              │ Ganache Blockchain  │
+            │              │ Certificate stored  │
+            │              └─────────────────────┘
+            │
+            └─8. _update_roadmap_progress()
+                           │
+                           ▼
+            ┌──────────────────────────┐
+            │ CandidateCourse table    │
+            │ progress_percentage ↑    │
+            │ completed_steps updated  │
+            └──────────────────────────┘
+
+JOB MATCHING DATA FLOW:
+┌──────────────┐
+│  Recruiter   │
+└──────┬───────┘
+       │ 1. Search candidates
+       ▼
+┌────────────────────────┐
+│ app.py:                │
+│ recruiter_search()     │──2. Filter by skills/experience
+└──────────┬─────────────┘
+           │ 3. Query Candidate table
+           ▼
+┌────────────────────────┐
+│ compute_match_score()  │──For each candidate:
+│                        │  - Skill match
+│                        │  - Experience score
+│                        │  - Quiz score
+└──────────┬─────────────┘
+           │ 4. Sort by score
+           ▼
+┌────────────────────────┐
+│ Ranked candidate list  │
+└────────────────────────┘
+
+CHAT SYSTEM DATA FLOW:
+┌─────────────┐
+│ Candidate A │
+└──────┬──────┘
+       │ 1. Send friend request
+       ▼
+┌────────────────────────┐
+│ FriendRequest created  │
+└──────────┬─────────────┘
+           │ 2. Notification sent
+           ▼
+┌─────────────┐
+│ Candidate B │
+└──────┬──────┘
+       │ 3. Accept request
+       ▼
+┌────────────────────────┐
+│ ChatRoom created       │
+│ Both added as members  │
+└──────────┬─────────────┘
+           │ 4. Open chat
+           ▼
+┌────────────────────────┐
+│ Socket.IO: join_room   │
+└──────────┬─────────────┘
+           │ 5. Send message
+           ▼
+┌────────────────────────┐
+│ Message record created │
+└──────────┬─────────────┘
+           │ 6. Emit Socket.IO event
+           ▼
+┌────────────────────────┐
+│ Real-time delivery to  │
+│ all room members       │
+└────────────────────────┘
+
+================================================================================
+                            COMMON OPERATIONS
+================================================================================
+
+CREATE NEW QUIZ (Admin):
+1. Log in as admin
+2. Navigate to Admin Dashboard
+3. Click "Create Quiz"
+4. Fill form: title, description, category, difficulty, duration
+5. Submit → Quiz created
+6. Navigate to "Add Questions"
+7. For each question:
+   - Enter question text
+   - Enter 4 options (A, B, C, D)
+   - Select correct answer
+   - Set level (1-6)
+   - Add explanation
+8. Submit questions
+9. Quiz ready for candidates
+
+TAKE QUIZ (Candidate):
+1. Log in as candidate
+2. Navigate to "Available Quizzes"
+3. Browse quizzes by category
+4. Click "Start Quiz"
+5. Read instructions
+6. Click "Begin"
+7. Answer questions (60 questions)
+8. Submit quiz
+9. View results
+10. Download certificate (if passed)
+
+APPLY FOR JOB (Candidate):
+1. Log in as candidate
+2. Navigate to "Recommended Jobs"
+3. Browse job listings
+4. Click "View Details" on job
+5. Read job description
+6. Click "Apply Now"
+7. Confirmation message
+8. Application sent to recruiter
+
+SHORTLIST CANDIDATE (Recruiter):
+1. Log in as recruiter
+2. Navigate to "Search Candidates"
+3. Enter search criteria (skills, experience)
+4. View matched candidates
+5. Click "View Profile"
+6. Review candidate details
+7. Click "Shortlist"
+8. Add notes (optional)
+9. Candidate shortlisted
+10. Notification sent to candidate
+
+SCHEDULE INTERVIEW (Recruiter):
+1. Log in as recruiter
+2. Navigate to shortlisted candidates
+3. Click "Schedule Interview"
+4. Fill form:
+   - Date and time
+   - Duration
+   - Interview type
+   - Location/link
+   - Notes
+5. Submit
+6. Interview scheduled
+7. Notification sent to candidate
+
+SELECT LEARNING COURSE (Candidate):
+1. Log in as candidate
+2. Navigate to "Learning Roadmap"
+3. Select course from dropdown (e.g., Python)
+4. Click "Start Learning"
+5. AI generates personalized roadmap
+6. View timeline with 4 levels
+7. Start with Beginner level
+8. Complete quizzes for each step
+9. Progress updates automatically
+10. Advance through levels
+
+VERIFY CERTIFICATE (Anyone):
+1. Have certificate number or QR code
+2. Scan QR code or enter certificate number
+3. System queries blockchain
+4. Blockchain verifies authenticity
+5. Display certificate details
+6. Show verification status
+
+================================================================================
+                              ERROR HANDLING
+================================================================================
+
+COMMON ERROR SCENARIOS:
+
+1. Database Connection Error:
+   - Check DATABASE_URI in config.py
+   - Ensure SQLite file has correct permissions
+   - Verify database file exists
+
+2. Blockchain Connection Error:
+   - Ensure Ganache is running (http://127.0.0.1:7545)
+   - Check GANACHE_URL in config
+   - Verify contract is deployed
+   - Check contract_deployment.json exists
+
+3. File Upload Error:
+   - Verify upload folders exist
+   - Check file size (max 16MB)
+   - Validate file extension
+   - Ensure write permissions
+
+4. Login Error:
+   - Verify email exists in database
+   - Check password is correct
+   - Ensure account is active
+
+5. Quiz Not Found:
+   - Verify quiz ID is valid
+   - Check quiz is_active = True
+   - Ensure quiz has questions
+
+ERROR CODES:
+- 400: Bad Request (invalid data)
+- 401: Unauthorized (not logged in)
+- 403: Forbidden (wrong user type)
+- 404: Not Found (resource doesn't exist)
+- 500: Internal Server Error (application error)
+
+================================================================================
+                          DEPLOYMENT INSTRUCTIONS
+================================================================================
+
+DEVELOPMENT SETUP:
+1. Install Python 3.8+
+2. Create virtual environment: python -m venv venv
+3. Activate: venv\Scripts\activate (Windows) or source venv/bin/activate (Linux)
+4. Install dependencies: pip install -r requirements.txt
+5. Install Ganache: https://www.trufflesuite.com/ganache
+6. Start Ganache (GUI or CLI)
+7. Deploy smart contract: python deploy_contract.py
+8. Initialize courses: python scripts/initialize_courses.py
+9. Create admin user: python create_admin.py
+10. Run app: python app.py
+11. Access: http://localhost:5000
+
+PRODUCTION DEPLOYMENT:
+1. Set environment variables:
+   - SECRET_KEY (strong random key)
+   - DATABASE_URL (production database)
+   - GANACHE_URL or use public Ethereum network
+2. Use production WSGI server (Gunicorn)
+3. Configure reverse proxy (Nginx)
+4. Enable HTTPS
+5. Set SESSION_COOKIE_SECURE = True
+6. Configure firewall
+7. Set up database backups
+8. Monitor logs
+9. Use environment-specific config
+
+DATABASE MIGRATIONS:
+- SQLAlchemy automatically creates tables on first run
+- For schema changes, use Flask-Migrate:
+  1. flask db init
+  2. flask db migrate -m "description"
+  3. flask db upgrade
+
+================================================================================
+                            MAINTENANCE TASKS
+================================================================================
+
+REGULAR MAINTENANCE:
+1. Database backup (daily)
+2. Log rotation (weekly)
+3. Clean old uploads (monthly)
+4. Update dependencies (quarterly)
+5. Security patches (as needed)
+
+DATABASE CLEANUP:
+- Delete old QuizAttempts (>1 year)
+- Archive old Interviews
+- Remove inactive Users (>2 years no login)
+- Clean orphaned files
+
+MONITORING:
+- Check application logs
+- Monitor database size
+- Track blockchain sync status
+- Monitor upload folder size
+- Check for errors in logs
+
+PERFORMANCE OPTIMIZATION:
+- Add database indexes
+- Optimize queries (use joins)
+- Cache frequently accessed data
+- Compress images
+- Enable gzip compression
+- Use CDN for static files
+
+================================================================================
+                            TROUBLESHOOTING
+================================================================================
+
+ISSUE: Quiz questions not loading
+SOLUTION: 
+- Check Quiz.is_active = True
+- Verify questions exist for quiz
+- Check selected_questions in QuizAttempt
+
+ISSUE: Certificate not generating
+SOLUTION:
+- Ensure score >= passing_score
+- Check CERTIFICATE_UPLOAD_FOLDER exists
+- Verify ReportLab is installed
+- Check PDF generation logs
+
+ISSUE: Blockchain verification failing
+SOLUTION:
+- Confirm Ganache is running
+- Verify contract is deployed
+- Check contract_address in config
+- Ensure private_key is valid
+
+ISSUE: Real-time chat not working
+SOLUTION:
+- Check Socket.IO connection
+- Verify Eventlet is installed
+- Check CORS settings
+- Test with WebSocket support in browser
+
+ISSUE: File upload failing
+SOLUTION:
+- Verify upload folder permissions
+- Check file size < MAX_CONTENT_LENGTH
+- Validate file extension
+- Ensure disk space available
+
+================================================================================
+                          FUTURE ENHANCEMENTS
+================================================================================
+
+PLANNED FEATURES:
+1. Email notifications
+2. Video interview support
+3. AI resume parsing
+4. Advanced analytics dashboard
+5. Mobile app (React Native)
+6. API for third-party integrations
+7. Multi-language support
+8. Advanced search with AI
+9. Skill assessment recommendations
+10. Automated interview scheduling
+11. Candidate comparison tool
+12. Recruiter analytics
+13. Job recommendation improvements
+14. Social media integration
+15. Referral system
+
+TECHNICAL IMPROVEMENTS:
+1. Redis caching
+2. Celery for background tasks
+3. PostgreSQL for production
+4. Docker containerization
+5. Kubernetes orchestration
+6. CI/CD pipeline
+7. Automated testing
+8. Load balancing
+9. Database sharding
+10. Microservices architecture
+
+================================================================================
+                              SUPPORT & HELP
+================================================================================
+
+DOCUMENTATION:
+- Code comments in all Python files
+- Inline documentation for complex functions
+- README.md in project root
+- API documentation (future)
+
+LOGGING:
+- Application logs: app.log
+- Error logs: Stored in console and file
+- Access logs: Web server logs
+
+CONTACT:
+- Project Repository: [GitHub URL]
+- Issue Tracker: [GitHub Issues]
+- Email: support@careerconnect.com
+
+================================================================================
+                              VERSION HISTORY
+================================================================================
+
+v1.0.0 - Initial Release
+- Multi-role authentication
+- Quiz system with certificates
+- Job posting and matching
+- Basic chat functionality
+
+v1.5.0 - Blockchain Integration
+- Certificate storage on blockchain
+- QR code verification
+- Smart contract deployment
+
+v2.0.0 - Learning Roadmaps
+- AI-generated course paths
+- Progress tracking
+- Timeline view
+- Automatic updates from quizzes
+
+v2.1.0 - Chat Enhancements
+- Group chat support
+- Friend request system
+- Real-time messaging
+- Socket.IO integration
+
+Current Version: v2.1.0
+
+================================================================================
+                              END OF DOCUMENTATION
+================================================================================
+
+This documentation covers all Python files in the AI Recruitment Platform.
+For HTML template documentation, refer to the templates/ directory.
+For frontend JavaScript documentation, refer to static/ directory.
+
+Last Updated: December 2025
+Maintained by: CareerConnect Development Team
+

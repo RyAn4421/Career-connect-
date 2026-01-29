@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take Quiz - {{ quiz.title }} - CareerConnect</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        .header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .quiz-info {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .quiz-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .timer {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: #2563eb;
+        }
+
+        .progress-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #64748b;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #e2e8f0;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .question-number {
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e293b;
+            line-height: 1.5;
+            margin-bottom: 2rem;
+        }
+
+        .options {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .option {
+            position: relative;
+        }
+
+        .option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .option label {
+            display: block;
+            padding: 1.25rem 1.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            line-height: 1.5;
+            position: relative;
+            padding-left: 3rem;
+        }
+
+        .option label::before {
+            content: attr(data-letter);
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 2rem;
+            height: 2rem;
+            background: #f1f5f9;
+            color: #475569;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .option input[type="radio"]:checked + label {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .option input[type="radio"]:checked + label::before {
+            background: #2563eb;
+            color: white;
+        }
+
+        .option label:hover {
+            border-color: #93c5fd;
+            background: #f8fafc;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid #f1f5f9;
+        }
+
+        .nav-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            color: #475569;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-btn:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+            border-color: #2563eb;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1e40af, #1e3a8a);
+            border-color: #1e40af;
+        }
+
+        .question-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .question-nav-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            color: #475569;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .question-nav-btn:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .question-nav-btn.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        .question-nav-btn.answered {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+
+        .submit-section {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border: 2px solid #f59e0b;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .submit-section h3 {
+            color: #92400e;
+            margin-bottom: 1rem;
+        }
+
+        .submit-section p {
+            color: #78350f;
+            margin-bottom: 1.5rem;
+        }
+
+        .warning {
+            background: #fee2e2;
+            border: 1px solid #ef4444;
+            color: #991b1b;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .header {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .quiz-info {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .question-card {
+                padding: 1.5rem;
+            }
+
+            .question-text {
+                font-size: 1.1rem;
+            }
+
+            .navigation {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .question-nav {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="quiz-info">
+            <div class="quiz-title">{{ quiz.title }}</div>
+            <div class="progress-info">
+                <span>Question <span id="current-question">1</span> of {{ questions|length }}</span>
+            </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:1rem">
+            {% set qdiff = (quiz.difficulty or '').lower() %}
+            {% set qparts = qdiff.split('-') %}
+            {% set qbase = qparts[0] if qparts|length > 0 else '' %}
+            {% set qsub = qparts[1] if qparts|length > 1 else '1' %}
+            {% set qlabel_map = {'easy':'Easy', 'medium':'Medium', 'hard':'Hard'} %}
+            <span class="difficulty-badge difficulty-{{ qbase }}" style="font-size:0.95rem">{{ qlabel_map.get(qbase, qbase.title()) }} L{{ qsub }}</span>
+        </div>
+        <div class="timer">
+            <span id="timer">00:00</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <form id="quiz-form" method="POST">
+            {% for question in questions %}
+            <div class="question-card" id="question-{{ loop.index }}" style="display: {% if loop.first %}block{% else %}none{% endif %}">
+                <div class="question-header">
+                            <div>
+                                <div class="question-number">Question {{ loop.index }}</div>
+                                {% set level_labels = {1: 'Easy L1', 2: 'Easy L2', 3: 'Medium L1', 4: 'Medium L2', 5: 'Hard L1', 6: 'Hard L2'} %}
+                                <div style="margin-top:6px;font-size:0.9rem;color:#475569">Level: <strong>{{ level_labels.get(question.level, 'Level ' ~ question.level) }}</strong></div>
+                            </div>
+                </div>
+
+                <div class="question-text">
+                    {{ question.question_text }}
+                </div>
+
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q{{ loop.index }}_a" name="question_{{ question.id }}" value="A" {% if request.method == 'GET' %}data-checked="false"{% endif %}>
+                        <label for="q{{ loop.index }}_a" data-letter="A">{{ question.option_a }}</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q{{ loop.index }}_b" name="question_{{ question.id }}" value="B" {% if request.method == 'GET' %}data-checked="false"{% endif %}>
+                        <label for="q{{ loop.index }}_b" data-letter="B">{{ question.option_b }}</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q{{ loop.index }}_c" name="question_{{ question.id }}" value="C" {% if request.method == 'GET' %}data-checked="false"{% endif %}>
+                        <label for="q{{ loop.index }}_c" data-letter="C">{{ question.option_c }}</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q{{ loop.index }}_d" name="question_{{ question.id }}" value="D" {% if request.method == 'GET' %}data-checked="false"{% endif %}>
+                        <label for="q{{ loop.index }}_d" data-letter="D">{{ question.option_d }}</label>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="question-nav">
+                {% for i in range(1, questions|length + 1) %}
+                <button type="button" class="question-nav-btn {% if i == 1 %}active{% endif %}" data-question="{{ i }}">
+                    {{ i }}
+                </button>
+                {% endfor %}
+            </div>
+
+            <div class="navigation">
+                <button type="button" class="nav-btn" id="prev-btn" disabled>
+                    ← Previous
+                </button>
+
+                <div id="submit-section" style="display: none;">
+                    <div class="submit-section">
+                        <h3>Ready to Submit?</h3>
+                        <p>You've answered all questions. Review your answers before submitting.</p>
+                        <div class="warning">
+                            ⚠️ Once submitted, you cannot change your answers.
+                        </div>
+                        <button type="submit" class="nav-btn btn-primary">
+                            Submit Quiz
+                        </button>
+                    </div>
+                </div>
+
+                <button type="button" class="nav-btn" id="next-btn">
+                    Next →
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let currentQuestion = 1;
+        const totalQuestions = {{ questions|length }};
+        let timeLeft = {{ quiz.duration_minutes }} * 60; // Convert to seconds
+        let timerInterval;
+
+        // Initialize timer
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('timer').textContent =
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    // Auto-submit quiz
+                    document.getElementById('quiz-form').submit();
+                }
+            }, 1000);
+        }
+
+        // Navigation functions
+        function showQuestion(questionNum) {
+            // Hide all questions
+            for (let i = 1; i <= totalQuestions; i++) {
+                document.getElementById(`question-${i}`).style.display = 'none';
+            }
+
+            // Show current question
+            document.getElementById(`question-${questionNum}`).style.display = 'block';
+
+            // Update navigation buttons
+            document.getElementById('current-question').textContent = questionNum;
+            document.getElementById('prev-btn').disabled = questionNum === 1;
+            document.getElementById('next-btn').style.display = questionNum === totalQuestions ? 'none' : 'inline-flex';
+
+            // Update question nav buttons
+            document.querySelectorAll('.question-nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-question="${questionNum}"]`).classList.add('active');
+
+            // Show submit section on last question
+            document.getElementById('submit-section').style.display = questionNum === totalQuestions ? 'block' : 'none';
+        }
+
+        function updateQuestionNav() {
+            document.querySelectorAll('.question-nav-btn').forEach(btn => {
+                const questionNum = parseInt(btn.dataset.question);
+                const questionCard = document.getElementById(`question-${questionNum}`);
+                const radioButtons = questionCard.querySelectorAll('input[type="radio"]');
+                const isAnswered = Array.from(radioButtons).some(radio => radio.checked);
+
+                btn.classList.toggle('answered', isAnswered);
+            });
+        }
+
+        // Event listeners
+        document.getElementById('next-btn').addEventListener('click', () => {
+            if (currentQuestion < totalQuestions) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            }
+        });
+
+        document.getElementById('prev-btn').addEventListener('click', () => {
+            if (currentQuestion > 1) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        });
+
+        // Question navigation
+        document.querySelectorAll('.question-nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentQuestion = parseInt(btn.dataset.question);
+                showQuestion(currentQuestion);
+            });
+        });
+
+        // Update question nav when answers change
+        document.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', updateQuestionNav);
+        });
+
+        // Start timer when page loads
+        startTimer();
+
+        // Prevent form submission on Enter key
+        document.getElementById('quiz-form').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>

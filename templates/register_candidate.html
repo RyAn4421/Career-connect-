@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Candidate Registration - CareerConnect</title>
+
+<link href="https://fonts.googleapis.com/css?family=Poppins:600&display=swap" rel="stylesheet">
+<script src="https://kit.fontawesome.com/a81368914c.js" crossorigin="anonymous"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Poppins',sans-serif;overflow:hidden;}
+.wave{position:fixed;bottom:0;left:0;height:100%;z-index:-1;}
+
+/* Overall layout */
+.container{
+    width:100vw;height:100vh;
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    grid-gap:7rem;padding:0 2rem;
+}
+
+/* Left Illustration */
+.img{
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+}
+.img img{
+    width:600px;
+    transform:scale(1.2);
+    transform-origin:center bottom;
+}
+
+/* Right Form */
+.content{
+    display:flex;
+    justify-content:flex-start;
+    align-items:center;
+}
+
+form{
+    width:430px;
+    max-height:82vh;
+    overflow-y:auto;
+    padding-right:6px;
+}
+
+/* Scrollbar */
+form::-webkit-scrollbar{width:6px;}
+form::-webkit-scrollbar-thumb{background:#d4d4d4;border-radius:3px;}
+
+/* Center Avatar FIX */
+form img{
+    height:90px;
+    display:block;
+    margin:0 auto 15px;
+}
+
+/* Text */
+h2.title{
+    margin:10px 0 2px;
+    color:#333;
+    font-size:2.4rem;
+    text-align:center;
+}
+.subtitle{
+    font-size:.9rem;
+    color:#666;
+    margin-bottom:18px;
+    text-align:center;
+}
+
+/* Error + Success Messages */
+.error-message,
+.success-message{
+    padding:.75rem;
+    border-radius:8px;
+    margin-bottom:1rem;
+    font-size:.85rem;
+    display:none;
+}
+.error-message{background:#fee2e2;color:#991b1b;}
+.success-message{background:#d1fae5;color:#065f46;}
+
+/* Back Link */
+.back-link{
+    display:inline-flex;
+    align-items:center;
+    gap:.5rem;
+    color:#38d39f;
+    text-decoration:none;
+    font-weight:500;
+    margin-bottom:1rem;
+    font-size:.85rem;
+}
+.back-link:hover{gap:.7rem;}
+
+/* Inputs + Fields */
+.form-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1rem;
+    margin-bottom:.75rem;
+}
+.form-group{margin-bottom:1.1rem;}
+.form-group label{
+    display:block;
+    margin-bottom:.3rem;
+    color:#4b5563;
+    font-size:.85rem;
+    font-weight:500;
+}
+.required{color:#ef4444;}
+
+.form-group input,
+.form-group select,
+.form-group textarea{
+    width:100%;
+    border:none;
+    border-bottom:1.5px solid #e5e7eb;
+    padding:.4rem 0;
+    font-size:.95rem;
+    background:transparent;
+    outline:none;
+    transition:border-color .25s;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus{
+    border-color:#38d39f;
+}
+
+/* Password Visibility Toggle */
+.password-wrapper{position:relative;}
+.password-wrapper input{padding-right:28px;}
+.toggle-pass{
+    position:absolute;
+    right:0;
+    top:50%;
+    transform:translateY(-50%);
+    width:18px;height:18px;
+    cursor:pointer;
+    opacity:.75;
+}
+.toggle-pass:hover{opacity:1;}
+
+.password-requirements,
+.file-upload-info{
+    font-size:.75rem;
+    color:#64748b;
+    margin-top:.25rem;
+}
+
+/* Checkbox */
+.checkbox-group{
+    display:flex;
+    align-items:flex-start;
+    gap:.5rem;
+    margin-bottom:.9rem;
+}
+.checkbox-group input[type="checkbox"]{
+    margin-top:.15rem;
+    width:15px;height:15px;
+    accent-color:#38d39f;
+}
+
+/* Button */
+.btn-submit{
+    width:100%;height:50px;
+    border-radius:25px;
+    background-image:linear-gradient(to right,#32be8f,#38d39f,#32be8f);
+    background-size:200%;
+    font-size:1.05rem;
+    color:#fff;
+    text-transform:uppercase;
+    border:none;
+    cursor:pointer;
+    transition:.5s;
+    margin-top:.3rem;
+}
+.btn-submit:hover{background-position:right;}
+.btn-submit:disabled{cursor:not-allowed;opacity:.7;}
+
+/* Footer */
+.form-footer{text-align:center;margin-top:1.1rem;margin-bottom:.2rem;}
+.form-footer p{font-size:.8rem;color:#6b7280;}
+.form-footer a{color:#38d39f;text-decoration:none;font-weight:500;}
+.form-footer a:hover{text-decoration:underline;}
+
+/* Responsive */
+@media(max-width:900px){
+    .container{grid-template-columns:1fr;}
+    .img,.wave{display:none;}
+    .content{justify-content:center;}
+    body{overflow:auto;}
+}
+@media(max-width:640px){
+    form{width:100%;max-height:none;padding-right:0;}
+    .form-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<img class="wave" src="../static/wave.png">
+
+<div class="container">
+    <div class="img">
+        <img src="../static/bg.svg" alt="illustration">
+    </div>
+
+    <div class="content">
+        <form id="registrationForm" action="{{ url_for('register_candidate') }}" method="POST" enctype="multipart/form-data">
+
+            <img src="../static/avatar.svg" alt="avatar">
+            <h2 class="title">Join as Candidate</h2>
+            <p class="subtitle">Start your journey to your dream career</p>
+
+            <a href="/" class="back-link">← Back to Home</a>
+
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>First Name <span class="required">*</span></label>
+                    <input type="text" name="first_name" required>
+                </div>
+                <div class="form-group">
+                    <label>Last Name <span class="required">*</span></label>
+                    <input type="text" name="last_name" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Email Address <span class="required">*</span></label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Phone Number <span class="required">*</span></label>
+                    <input type="tel" name="phone" required>
+                </div>
+                <div class="form-group">
+                    <label>Date of Birth</label>
+                    <input type="date" name="date_of_birth">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Password <span class="required">*</span></label>
+                <div class="password-wrapper">
+                    <input type="password" id="password" name="password" required>
+                    <img src="../static/hide.png" class="toggle-pass" data-target="password">
+                </div>
+                <div class="password-requirements">Min 8 characters including uppercase, lowercase & number</div>
+            </div>
+
+            <div class="form-group">
+                <label>Confirm Password <span class="required">*</span></label>
+                <div class="password-wrapper">
+                    <input type="password" id="confirmPassword" name="confirm_password" required>
+                    <img src="../static/hide.png" class="toggle-pass" data-target="confirmPassword">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Highest Education <span class="required">*</span></label>
+                <select name="education" required>
+                    <option value="">Select level</option>
+                    <option>High School</option>
+                    <option>Associate Degree</option>
+                    <option>Bachelor's Degree</option>
+                    <option>Master's Degree</option>
+                    <option>PhD</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Years of Experience <span class="required">*</span></label>
+                <select name="experience" required>
+                    <option value="">Select experience</option>
+                    <option>0-1 years</option>
+                    <option>1-3 years</option>
+                    <option>3-5 years</option>
+                    <option>5-10 years</option>
+                    <option>10+ years</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Skills (comma-separated) <span class="required">*</span></label>
+                <input type="text" name="skills" required>
+            </div>
+
+            <div class="form-group">
+                <label>Professional Summary</label>
+                <textarea name="bio"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Upload Resume (PDF or DOC) <span class="required">*</span></label>
+                <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx" required>
+                <div class="file-upload-info">Max 5MB</div>
+            </div>
+
+            <div class="form-group">
+                <label>LinkedIn URL</label>
+                <input type="url" name="linkedin">
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="terms" name="terms" required>
+                <label>I agree to Terms & Privacy Policy*</label>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" name="newsletter">
+                <label>Send job alerts & tips</label>
+            </div>
+
+            <button type="submit" class="btn-submit" id="submitBtn">Create Account</button>
+
+            <div class="form-footer">
+                <p>Already have an account? <a href="/login">Sign in here</a></p>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+// Toggle password visibility
+document.querySelectorAll('.toggle-pass').forEach(icon=>{
+    icon.addEventListener('click',()=>{
+        const input=document.getElementById(icon.dataset.target);
+        input.type=input.type==="password"?"text":"password";
+    });
+});
+
+// Validation
+const form=document.getElementById('registrationForm');
+const submitBtn=document.getElementById('submitBtn');
+const errorMessage=document.getElementById('errorMessage');
+const successMessage=document.getElementById('successMessage');
+const password=document.getElementById('password');
+const confirmPassword=document.getElementById('confirmPassword');
+
+function validatePassword(p){
+    return p.length>=8 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /\d/.test(p);
+}
+
+function showError(msg){
+    errorMessage.textContent=msg;
+    errorMessage.style.display='block';
+    successMessage.style.display='none';
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+
+form.addEventListener('submit',e=>{
+    errorMessage.style.display='none';
+    successMessage.style.display='none';
+
+    if(!validatePassword(password.value)){
+        e.preventDefault();
+        showError("Password must include uppercase, lowercase and number");
+        return;
+    }
+    if(password.value!==confirmPassword.value){
+        e.preventDefault();
+        showError("Passwords do not match");
+        return;
+    }
+    const file=document.getElementById('resume').files[0];
+    if(file && file.size>5*1024*1024){
+        e.preventDefault();
+        showError("File too large (max 5MB)");
+        return;
+    }
+
+    submitBtn.disabled=true;
+    submitBtn.textContent="Creating...";
+});
+</script>
+
+</body>
+</html>

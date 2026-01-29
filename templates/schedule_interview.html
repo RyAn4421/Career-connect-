@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Schedule Interview - CareerConnect</title>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f1f5f9;
+            padding: 2rem;
+            color: #334155;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 2rem 2.5rem;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+        }
+
+        h1 {
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 1.8rem;
+            font-size: 0.95rem;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            display: block;
+            color: #1e293b;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 1.2rem;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #49cd35;
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        .btn {
+            padding: 0.7rem 1.6rem;
+            border-radius: 999px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2a8d73, #064e3b);
+            color: white;
+            border: none;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #334155;
+            border: none;
+            margin-right: 0.75rem;
+        }
+
+        .two-col {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .two-col > div {
+            flex: 1;
+        }
+
+        .actions {
+            margin-top: 1.2rem;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Schedule Interview</h1>
+    <p class="subtitle">
+        Set up an interview for any technology / role and experience level.
+    </p>
+
+    <!-- This must match your Flask route name -->
+    <form action="{{ url_for('recruiter_schedule_interview') }}" method="POST">
+
+        <!-- Technology / Role + Experience -->
+        <div class="two-col">
+            <div>
+                <label>Technology / Role *</label>
+                <input
+                    type="text"
+                    name="technology_role"
+                    placeholder="e.g., Python Developer, Java, Embedded Systems"
+                    required>
+            </div>
+
+            <div>
+                <label>Experience Required *</label>
+                <select name="experience_required" required>
+                    <option value="">Select Experience</option>
+                    <option value="0-1">0–1 Years</option>
+                    <option value="1-3">1–3 Years</option>
+                    <option value="3-5">3–5 Years</option>
+                    <option value="5+">5+ Years</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Date + Time -->
+        <div class="two-col">
+            <div>
+                <label>Interview Date *</label>
+                <input type="date" name="interview_date" required>
+            </div>
+
+            <div>
+                <label>Interview Time *</label>
+                <input type="time" name="interview_time" required>
+            </div>
+        </div>
+
+        <!-- Interview Type -->
+        <div>
+            <label>Interview Type *</label>
+            <select name="interview_type" required>
+                <option value="Online">Online</option>
+                <option value="Offline">Offline</option>
+            </select>
+        </div>
+
+        <!-- Location / Meeting Link -->
+        <div>
+            <label>Location / Meeting Link</label>
+            <input
+                type="text"
+                name="location"
+                placeholder="e.g., Google Meet link, office address, or phone number">
+        </div>
+
+        <!-- Notes -->
+        <div>
+            <label>Additional Notes (Optional)</label>
+            <textarea
+                name="notes"
+                rows="4"
+                placeholder="Add any special instructions for the interviewer."></textarea>
+        </div>
+
+        <div class="actions">
+            <a href="{{ url_for('recruiter_dashboard') }}" class="btn btn-secondary">
+                ← Back to Dashboard
+            </a>
+            <button type="submit" class="btn btn-primary">
+                ✔ Schedule Interview
+            </button>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

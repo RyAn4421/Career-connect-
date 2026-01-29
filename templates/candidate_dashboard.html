@@ -1,0 +1,2017 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Dashboard - CareerConnect</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #047857;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #10b981, #047857);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.3rem;
+            color: #64748b;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #047857);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Main Container */
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 73px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: #064e3b;
+            padding: 2rem 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.9rem 1.5rem;
+            color: whitesmoke;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: linear-gradient(90deg, rgba(90, 235, 37, 0.1) 0%, transparent 100%);
+            color: white;
+            border-left: 5px solid #aee467;
+        }
+
+        .sidebar-menu .icon {
+            font-size: 1.2rem;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: linear-gradient(45deg, #1FA679, #11835d);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .welcome-section h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-section p {
+            opacity: 0.9;
+        }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-card .icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #1FA679, #11835d);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            color: #1e293b;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-card p {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        /* Section */
+        .section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .section-header h2 {
+            color: #1e293b;
+            font-size: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1FA679, #11835d);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        /* Profile Section */
+        .profile-section {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 2rem;
+        }
+
+        .profile-image-container {
+            text-align: center;
+        }
+
+        .profile-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1FA679, #11835d);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+            margin: 0 auto 1rem;
+            border: 5px solid #f1f5f9;
+            overflow: hidden;
+        }
+
+        .profile-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .profile-details {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .detail-row label {
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .detail-row span {
+            color: #64748b;
+        }
+
+        /* Quiz Cards */
+        .quiz-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .quiz-card {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid #11835d;
+        }
+
+        .quiz-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Certificates */
+        .certificate-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .certificate-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 2px solid #cbd5e1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .certificate-card::before {
+            content: '🏆';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 3rem;
+            opacity: 0.1;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        /* Chat Styles */
+        .chat-area {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 1rem;
+            background: white;
+            border-top: 1px solid #e5e5e5;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            margin-right: 0.5rem;
+        }
+
+        .chat-input button {
+            padding: 0.5rem 1rem;
+            background: #1FA679;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .chat-input button:hover {
+            background: #11835d;
+        }
+
+        /* Recommended Jobs Styles */
+        .jobs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .job-card {
+            background: white;
+            border: 2px solid #e5e5e5;
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .job-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            border-color: #1FA679;
+        }
+
+        .job-card.applied {
+            border-color: #10b981;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+        }
+
+        .job-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .job-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 0.3rem;
+        }
+
+        .job-company {
+            font-size: 1rem;
+            color: #1FA679;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .job-badge {
+            background: #10b981;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .job-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .job-detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .job-detail-item .icon {
+            font-size: 1rem;
+        }
+
+        .job-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .skill-tag {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .job-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-view-details {
+            flex: 1;
+            background: #f1f5f9;
+            color: #475569;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-view-details:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-apply {
+            flex: 1;
+            background: linear-gradient(135deg, #1FA679, #11835d);
+            color: white;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-apply:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(31, 166, 121, 0.4);
+        }
+
+        .btn-apply:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Job Details Modal */
+        .job-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .job-modal.active {
+            display: flex;
+        }
+
+        .job-modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2.5rem;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .job-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .job-modal-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .job-modal-company {
+            font-size: 1.3rem;
+            color: #1FA679;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            background: #f1f5f9;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .job-modal-body {
+            margin-bottom: 2rem;
+        }
+
+        .job-modal-section {
+            margin-bottom: 2rem;
+        }
+
+        .job-modal-section h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .job-modal-section p,
+        .job-modal-section ul {
+            color: #475569;
+            line-height: 1.8;
+        }
+
+        .job-modal-footer {
+            display: flex;
+            gap: 1rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #f1f5f9;
+        }
+
+        .btn-apply-modal {
+            flex: 1;
+            background: linear-gradient(135deg, #1FA679, #11835d);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .btn-apply-modal:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(31, 166, 121, 0.4);
+        }
+
+        .btn-apply-modal:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Header -->
+<header class="header">
+    <div class="logo">
+        <div class="logo-icon">CC</div>
+        <span>CareerConnect</span>
+    </div>
+    <div class="user-profile">
+        <div onclick="window.location.href='/candidate/notifications'" style="cursor:pointer; position:relative;">
+            🔔
+            {% if unread_notifications > 0 %}
+                <span style="
+                    position:absolute;
+                    top:-6px;
+                    right:-6px;
+                    background:red;
+                    color:white;
+                    font-size:10px;
+                    width:18px;
+                    height:18px;
+                    border-radius:50%;
+                    display:flex;
+                    justify-content:center;
+                    align-items:center;
+                ">{{ unread_notifications }}</span>
+            {% endif %}
+        </div>
+
+
+
+        <!-- UPDATED AVATAR USING FIRST + LAST NAME INITIAL -->
+        <div class="user-avatar">
+            {{ user.first_name[:1].upper() }}{{ user.last_name[:1].upper() if user.last_name else '' }}
+        </div>
+    </div>
+</header>
+
+
+<div class="main-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="#dashboard" class="active"><span class="icon">📊</span> Dashboard</a></li>
+            <li><a href="#profile"><span class="icon">👤</span> My Profile</a></li>
+            <li><a href="#recommendedJobs"><span class="icon">💼</span> Recommended Jobs</a></li>
+            <li><a href="{{ url_for('candidate_quizzes') }}"><span class="icon">🧠</span> Available Quizzes</a></li>
+            <li><a href="{{ url_for('candidate_certificates') }}"><span class="icon">🏆</span> My Certificates</a></li>
+            <li><a href="#latestUpdates"><span class="icon">🔔</span> Latest Updates</a></li>
+            <li><a href="#chats"><span class="icon">💬</span> Chats</a></li>
+            <li><a href="#settings"><span class="icon">⚙️</span> Settings</a></li>
+            <li><a href="/logout"><span class="icon">🚪</span> Logout</a></li>
+        </ul>
+    </aside>
+
+    <!-- Chats Sidebar -->
+    <aside class="chats-sidebar" style="display:none; width: 320px; background: #064e3b; padding: 1rem 0; box-shadow: 2px 0 10px rgba(0,0,0,0.05); position: relative;">
+        <div style="padding: 0 1.5rem; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem;">
+            <button class="btn btn-secondary" style="width: 100%; background: rgba(255,255,255,0.1); color: whitesmoke; border: 1px solid rgba(255,255,255,0.2);" onclick="backToDashboard()">⬅ Back To Dashboard</button>
+        </div>
+        <div style="padding: 0 1.5rem; margin-bottom: 1rem;">
+            <button class="btn btn-primary" onclick="createGroupChat()">Create Group Chat</button>
+        </div>
+        <ul style="list-style: none; padding: 0 1.5rem;">
+            {% for candidate in all_candidates %}
+            <li style="display: flex; align-items: center; gap: 0.8rem; padding: 0.9rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                <div class="user-avatar" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #047857); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                    {{ candidate.first_name[:1].upper() }}{{ candidate.last_name[:1].upper() if candidate.last_name else '' }}
+                </div>
+                <div style="flex: 1;">
+                    <div style="color: whitesmoke; font-weight: 500;">{{ candidate.first_name }} {{ candidate.last_name }}</div>
+                    <div style="color: #cbd5e1; font-size: 0.8rem;">{{ candidate.email }}</div>
+                </div>
+                <button class="btn btn-primary" style="padding: 0.3rem 0.8rem; font-size: 0.8rem;" onclick="sendFriendRequest('{{ candidate.id }}')">Friend Request</button>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <!-- Friend Requests Section -->
+        {% if received_requests %}
+        <div style="padding: 0 1.5rem; margin: 1.5rem 0 1rem 0; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 1rem;">
+            <h4 style="color: whitesmoke; font-size: 0.9rem; margin-bottom: 0.8rem; font-weight: 600;">👥 Friend Requests</h4>
+            <ul style="list-style: none; padding: 0;">
+                {% for req in received_requests %}
+                <li style="display: flex; align-items: center; gap: 0.8rem; padding: 0.7rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <div class="user-avatar" style="width: 35px; height: 35px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #047857); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.8rem;">
+                        {{ req.sender.first_name[:1].upper() }}{{ req.sender.last_name[:1].upper() if req.sender.last_name else '' }}
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="color: whitesmoke; font-weight: 500; font-size: 0.9rem;">{{ req.sender.first_name }} {{ req.sender.last_name }}</div>
+                        <div style="color: #cbd5e1; font-size: 0.7rem;">{{ req.sender.email }}</div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                        <button style="padding: 0.2rem 0.5rem; font-size: 0.6rem; background: #10b981; color: white; border: none; border-radius: 3px; cursor: pointer;" onclick="acceptFriendRequest({{ req.id }})">Accept</button>
+                        <button style="padding: 0.2rem 0.5rem; font-size: 0.6rem; background: #ef4444; color: white; border: none; border-radius: 3px; cursor: pointer;" onclick="declineFriendRequest({{ req.id }})">Decline</button>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Existing Chats Section -->
+        <div style="padding: 0 1.5rem; margin: 1.5rem 0 1rem 0; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 1rem;">
+            <h4 style="color: whitesmoke; font-size: 0.9rem; margin-bottom: 0.8rem; font-weight: 600;">💬 Recent Chats</h4>
+            <ul class="existing-chats" style="list-style: none; padding: 0;">
+                {% for chat_data in chat_rooms_data %}
+                <li data-chat-id="{{ chat_data.room.id }}" style="display: flex; align-items: center; gap: 0.8rem; padding: 0.7rem 0; border-bottom: 1px solid rgba(255,255,255,0.1); cursor: pointer;" onclick="openChat('{{ chat_data.room.id }}', '{{ chat_data.other_user.id }}', '{{ chat_data.other_user.first_name }}', '{{ chat_data.other_user.last_name }}')">
+                    <div class="user-avatar" style="width: 35px; height: 35px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #1d4ed8); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.8rem;">
+                        {{ chat_data.other_user.first_name[:1].upper() }}{{ chat_data.other_user.last_name[:1].upper() if chat_data.other_user.last_name else '' }}
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="color: whitesmoke; font-weight: 500; font-size: 0.9rem;">{{ chat_data.other_user.first_name }} {{ chat_data.other_user.last_name }}</div>
+                        <div style="color: #cbd5e1; font-size: 0.7rem;">
+                            {% if chat_data.last_message %}
+                                {{ chat_data.last_message.message_text[:30] }}{% if chat_data.last_message.message_text|length > 30 %}...{% endif %}
+                            {% else %}
+                                No messages yet
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                        <div style="color: #cbd5e1; font-size: 0.7rem;">
+                            {% if chat_data.last_message %}
+                                {{ chat_data.last_message.created_at.strftime('%H:%M') }}
+                            {% else %}
+                                New
+                            {% endif %}
+                        </div>
+                        <button style="padding: 0.2rem 0.5rem; font-size: 0.6rem; background: #ef4444; color: white; border: none; border-radius: 3px; cursor: pointer;" onclick="event.stopPropagation(); deleteChat('{{ chat_data.room.id }}')">Delete</button>
+                    </div>
+                </li>
+                {% endfor %}
+                {% if not chat_rooms_data %}
+                <li style="color: #cbd5e1; font-size: 0.8rem; padding: 0.7rem 0;">No recent chats</li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <!-- Chat Groups Section -->
+        <div style="padding: 0 1.5rem; margin: 1rem 0;">
+            <h4 style="color: whitesmoke; font-size: 0.9rem; margin-bottom: 0.8rem; font-weight: 600;">👥 Group Chats</h4>
+            <ul class="chat-groups" style="list-style: none; padding: 0;">
+                {% for group_data in group_rooms_data %}
+                <li data-group-id="{{ group_data.room.id }}" style="display: flex; align-items: center; gap: 0.8rem; padding: 0.7rem 0; border-bottom: 1px solid rgba(255,255,255,0.1); cursor: pointer;" onclick="openGroupChat('{{ group_data.room.id }}')">
+                    <div class="group-avatar" style="width: 35px; height: 35px; border-radius: 8px; background: linear-gradient(135deg, {{ group_data.room.icon_color }}, {{ group_data.room.icon_color }}); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.8rem;">
+                        👥
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="color: whitesmoke; font-weight: 500; font-size: 0.9rem;">{{ group_data.room.name }}</div>
+                        <div style="color: #cbd5e1; font-size: 0.7rem;">
+                            {% if group_data.last_message %}
+                                {{ group_data.last_message.message_text[:30] }}{% if group_data.last_message.message_text|length > 30 %}...{% endif %}
+                            {% else %}
+                                No messages yet
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                        <div style="color: #cbd5e1; font-size: 0.7rem;">
+                            {% if group_data.last_message %}
+                                {{ group_data.last_message.created_at.strftime('%H:%M') }}
+                            {% else %}
+                                New
+                            {% endif %}
+                        </div>
+                        <button style="padding: 0.2rem 0.5rem; font-size: 0.6rem; background: #ef4444; color: white; border: none; border-radius: 3px; cursor: pointer;" onclick="event.stopPropagation(); deleteGroupChat('{{ group_data.room.id }}')">Delete</button>
+                    </div>
+                </li>
+                {% endfor %}
+                {% if not group_rooms_data %}
+                <li style="color: #cbd5e1; font-size: 0.8rem; padding: 0.7rem 0;">No group chats</li>
+                {% endif %}
+            </ul>
+        </div>
+
+    </aside>
+
+    <!-- Chat Area in Main Content -->
+    <div id="chatArea" class="section" style="display: none; position: absolute; top: 80px; left: 0; right: 0; height: calc(100vh - 80px); background: transparent; z-index: 5; display: flex; padding: 0;">
+        <div class="chat-card" style="background: white; border-radius: 0; box-shadow: none; width: 100%; display:flex; margin: 0;">
+        <!-- Left Sidebar for Group Members -->
+        <div id="chatMembersSidebar" style="width: 250px; background: #f8fafc; border-right: 1px solid #e5e5e5; padding: 1rem; overflow-y: auto; display: none;">
+            <h3 style="margin-bottom: 1rem; color: #1e293b;">Group Members</h3>
+            <div id="groupMembersList">
+                <!-- Group members will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div style="flex: 1; display: flex; flex-direction: column;">
+        <div style="padding: 1rem; border-bottom: 1px solid #e5e5e5; display: flex; align-items: center; justify-content: space-between; background: white;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <button class="btn btn-secondary" onclick="backToChats()" style="padding: 0.5rem; font-size: 0.8rem;">⬅ Back to Chats</button>
+                <button class="btn btn-secondary" onclick="backToDashboard()" style="padding: 0.5rem; font-size: 0.8rem;">⬅ Back to Dashboard</button>
+            </div>
+            <div id="chatHeader" style="font-weight: 500; font-size: 1.2rem;">Chat</div>
+            <button id="deleteChatBtn" class="btn btn-secondary" style="background: #ef4444; color: white;" onclick="deleteCurrentChat()">Delete Chat</button>
+        </div>
+            <div id="chatMessages" style="flex: 1; padding: 1rem; overflow-y: auto; height: calc(100vh - 140px); background: #f8fafc;">
+                <!-- Messages will be loaded here -->
+            </div>
+            <div style="padding: 1rem; border-top: 1px solid #e5e5e5; background: white;">
+                <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="messageInput" placeholder="Type a message..." style="flex: 1; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px;">
+                    <button onclick="sendMessage()" class="btn btn-primary" style="padding: 0.5rem 1rem;">Send</button>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <!-- CONTENT -->
+    <main class="content">
+
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1>Welcome back, {{ user.first_name }}!</h1>
+            <p>Track your progress, take quizzes, and showcase your skills to potential employers.</p>
+        </div>
+
+        <!-- ⭐ Latest Updates Section -->
+        <div class="section" id="latestUpdatesSection" style="display:none;">
+            <div class="section-header">
+                <h2>Latest Updates</h2>
+            </div>
+
+        {% if latest_notifications %}
+            {% for n in latest_notifications %}
+                <div style="padding:12px 0; border-bottom:1px solid #e5e5e5; position:relative;">
+                    
+                    <!-- X button to hide notification -->
+                    <span onclick="this.parentElement.remove()" 
+                        style="position:absolute; right:10px; top:5px; cursor:pointer; color:red; font-weight:bold;">
+                        ✖
+                    </span>
+
+                    <b>{{ n.title }}</b><br>
+                    <small>{{ n.message }}</small><br>
+                    <span style="color:gray; font-size:12px;">
+                        {{ n.created_at.strftime('%d %b %Y %I:%M %p') }}
+                    </span>
+                </div>
+            {% endfor %}
+        {% else %}
+
+                <p>No notifications yet.</p>
+            {% endif %}
+        </div>
+
+        {% set last_status = user.shortlisted_by|sort(attribute='created_at')|last %}
+        {% if last_status %}
+            {% set status = last_status.status %}
+
+            
+            {% if status == 'shortlisted' %}
+                <div style="padding:12px;background:#f59e0b;color:white;border-radius:8px;margin:15px 0;">
+                    You have been shortlisted by a recruiter!
+                </div>
+            {% elif status == 'hired' %}
+                <div style="padding:12px;background:#10b981;color:white;border-radius:8px;margin:15px 0;">
+                    🎉 Congratulations! You have been hired!
+                </div>
+            {% elif status == 'rejected' %}
+                <div style="padding:12px;background:#ef4444;color:white;border-radius:8px;margin:15px 0;">
+                    Your application has been rejected.
+                </div>
+            {% endif %}
+        {% endif %}
+
+
+        <!-- Friend Requests Section -->
+        {% if received_requests %}
+        <div class="section">
+            <div class="section-header">
+                <h2>👥 Friend Requests</h2>
+            </div>
+            <ul style="list-style: none; padding: 0;">
+                {% for req in received_requests %}
+                <li style="display: flex; align-items: center; gap: 0.8rem; padding: 1rem; background: #f8fafc; margin-bottom: 0.5rem; border-radius: 8px; border: 1px solid #e5e5e5;">
+                    <div class="user-avatar" style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #047857); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                        {{ req.sender.first_name[:1].upper() }}{{ req.sender.last_name[:1].upper() if req.sender.last_name else '' }}
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="color: #1e293b; font-weight: 500;">{{ req.sender.first_name }} {{ req.sender.last_name }}</div>
+                        <div style="color: #64748b; font-size: 0.8rem;">{{ req.sender.email }}</div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.8rem;" onclick="acceptFriendRequest({{ req.id }})">Accept</button>
+                        <button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.8rem; background: #ef4444; color: white;" onclick="declineFriendRequest({{ req.id }})">Decline</button>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="icon">🧠</div>
+                <h3>{{ stats.total_quizzes }}</h3>
+                <p>Quizzes Completed</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="icon">🏆</div>
+                <h3>{{ stats.total_certificates }}</h3>
+                <p>Certificates Earned</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="icon">📈</div>
+                <h3>{{ stats.average_score }}%</h3>
+                <p>Average Score</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="icon">⏱️</div>
+                <h3>{{ stats.total_time_hours }}h</h3>
+                <p>Time Spent Learning</p>
+            </div>
+        </div>
+        <!-- Profile Section -->
+        <div class="section" id="profileSection" style="display:none;">
+            <div class="section-header">
+                <h2>My Profile</h2>
+                <a href="{{ url_for('update_candidate_profile') }}" class="btn btn-primary">Edit Profile</a>
+            </div>
+
+            <div class="profile-section">
+                <div class="profile-image-container">
+                    {% if user.profile_image %}
+                    <div class="profile-image">
+                        <img src="{{ url_for('static', filename='uploads/profile_images/' + user.profile_image) }}" alt="Profile Image">
+                    </div>
+                    {% else %}
+                    <div class="profile-image">
+                        {{ user.first_name[:1].upper() }}{{ user.last_name[:1].upper() if user.last_name else '' }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="profile-details">
+                    <div class="detail-row">
+                        <label>Full Name:</label>
+                        <span>{{ user.first_name }} {{ user.last_name }}</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <label>Email:</label>
+                        <span>{{ user.email }}</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <label>Phone:</label>
+                        <span>{{ user.phone }}</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <label>Education:</label>
+                        <span>{{ user.education }}</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <label>Experience:</label>
+                        <span>{{ user.experience }} years</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <label>Skills:</label>
+                        <span>{{ user.skills }}</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <label>Bio:</label>
+                        <span>{{ user.bio or 'Not provided' }}</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <label>Role:</label>
+                        <span>{{ user.role }}</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <label>LinkedIn:</label>
+
+                        <!-- UPDATED: Proper clickable URL -->
+                        <span>
+                            <a href="{{ user.linkedin }}" target="_blank" style="color: #2563eb;">
+                                {{ user.linkedin }}
+                            </a>
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommended Jobs Section -->
+        <div class="section" id="recommendedJobsSection" style="display:none;">
+            <div class="section-header">
+                <h2>💼 Recommended Jobs</h2>
+                <p style="color: #64748b; font-size: 0.9rem;">Browse and apply for jobs posted by recruiters</p>
+            </div>
+
+            {% if recommended_jobs %}
+            <div class="jobs-grid">
+                {% for job in recommended_jobs %}
+                <div class="job-card {% if job.id in applied_job_ids %}applied{% endif %}" data-job-id="{{ job.id }}">
+                    <div class="job-card-header">
+                        <div>
+                            <div class="job-title">{{ job.title }}</div>
+                            <div class="job-company">{{ job.company }}</div>
+                        </div>
+                        {% if job.id in applied_job_ids %}
+                        <span class="job-badge">✓ Applied</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="job-details">
+                        <div class="job-detail-item">
+                            <span class="icon">📍</span>
+                            <span>{{ job.location }}</span>
+                        </div>
+                        {% if job.salary %}
+                        <div class="job-detail-item">
+                            <span class="icon">💰</span>
+                            <span>{{ job.salary }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="job-detail-item">
+                            <span class="icon">📅</span>
+                            <span>Posted {{ job.created_at.strftime('%B %d, %Y') if job.created_at else 'Recently' }}</span>
+                        </div>
+                    </div>
+
+                    {% if job.skills_required %}
+                    <div class="job-skills">
+                        {% for skill in job.skills_required.split(',')[:5] %}
+                        <span class="skill-tag">{{ skill.strip() }}</span>
+                        {% endfor %}
+                        {% if job.skills_required.split(',')|length > 5 %}
+                        <span class="skill-tag">+{{ job.skills_required.split(',')|length - 5 }} more</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="job-actions">
+                        <button class="btn-view-details" onclick="viewJobDetails({{ job.id }})">View Details</button>
+                        {% if job.id not in applied_job_ids %}
+                        <button class="btn-apply" onclick="applyForJob({{ job.id }})">Apply Now</button>
+                        {% else %}
+                        <button class="btn-apply" disabled>Already Applied</button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 3rem; color: #64748b;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">💼</div>
+                <h3>No jobs available at the moment</h3>
+                <p>Check back later for new job postings!</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Analytics Section -->
+        <div class="section" id="analyticsSection" style="display:none;">
+                    <div class="section-header">
+                        <h2>Performance Analytics</h2>
+                    </div>
+                    <p>Your quiz performance and learning progress will be displayed here.</p>
+                </div>
+
+
+                <!-- Settings -->
+                <div class="section" id="settingsSection" style="display:none;">
+            <div class="section-header">
+                <h2>Account Settings</h2>
+            </div>
+
+            <!-- Notification Preferences -->
+            <h3 style="margin-bottom:10px;">🔔 Notification Preferences</h3>
+            <label><input type="checkbox" checked> Receive Job Alerts</label><br>
+            <label><input type="checkbox" checked> Interview & Shortlist Updates</label><br>
+            <label><input type="checkbox" checked> General Notifications</label><br><br>
+
+            <!-- Privacy Settings -->
+            <h3 style="margin-bottom:10px;">🛡️ Privacy Settings</h3>
+            <label><input type="checkbox" checked> Show my profile to recruiters</label><br>
+            <label><input type="checkbox" checked> Allow companies to contact me</label><br><br>
+
+            <!-- Account Actions -->
+            <h3 style="margin-bottom:10px;">⚙️ Account Actions</h3>
+
+            <!-- Change Password Button -->
+            <button class="btn btn-primary" onclick="openPasswordModal()" 
+                    style="background:#1FA679; color:white;">
+                Change Password
+            </button>
+
+            <!-- Delete Account Button -->
+            <button class="btn btn-secondary" onclick="openDeleteModal()"
+                    style="background:#ef4444; color:white;">
+                Delete Account
+            </button>
+
+        </div>
+
+        <!-- Chats Section -->
+        <div class="section" id="chatsSection" style="display:none;">
+            <div class="section-header">
+                <h2>Chats</h2>
+            </div>
+            <ul class="candidate-list" style="list-style: none; padding: 0;">
+                {% for candidate in all_candidates %}
+                <li style="display: flex; align-items: center; gap: 0.8rem; padding: 1rem; background: #f8fafc; margin-bottom: 0.5rem; border-radius: 8px; border: 1px solid #e5e5e5;">
+                    <div class="user-avatar" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #047857); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                        {{ candidate.first_name[:1].upper() }}{{ candidate.last_name[:1].upper() if candidate.last_name else '' }}
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="color: #1e293b; font-weight: 500;">{{ candidate.first_name }} {{ candidate.last_name }}</div>
+                        <div style="color: #64748b; font-size: 0.8rem;">{{ candidate.email }}</div>
+                    </div>
+                    <button class="btn btn-primary" style="padding: 0.3rem 0.8rem; font-size: 0.8rem;" onclick="sendFriendRequest('{{ candidate.id }}')">Friend Request</button>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+    </main>
+</div>
+
+
+<script>
+// Sidebar Navigation
+document.querySelectorAll('.sidebar-menu a').forEach(link => {
+    link.addEventListener('click', function (e) {
+        if (this.getAttribute('href').startsWith('#')) {
+            e.preventDefault();
+
+            // Active link style
+            document.querySelectorAll('.sidebar-menu a').forEach(l => l.classList.remove('active'));
+            this.classList.add('active');
+
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+
+            // Show selected section
+            const sectionId = this.getAttribute('href').substring(1) + 'Section';
+            const section = document.getElementById(sectionId);
+            if (section) section.style.display = 'block';
+
+            // Dashboard logic
+            if (this.getAttribute('href') === '#dashboard') {
+                document.querySelector('.welcome-section').style.display = 'block';
+                document.querySelector('.stats-grid').style.display = 'grid';
+                document.querySelector('.sidebar').style.display = 'block';
+                document.querySelector('.chats-sidebar').style.display = 'none';
+            } else if (this.getAttribute('href') === '#chats') {
+                document.querySelector('.welcome-section').style.display = 'none';
+                document.querySelector('.stats-grid').style.display = 'none';
+                document.querySelector('.sidebar').style.display = 'none';
+                document.querySelector('.chats-sidebar').style.display = 'block';
+            } else {
+                document.querySelector('.welcome-section').style.display = 'none';
+                document.querySelector('.stats-grid').style.display = 'none';
+                document.querySelector('.sidebar').style.display = 'block';
+                document.querySelector('.chats-sidebar').style.display = 'none';
+            }
+        }
+    });
+});
+
+// Default: show dashboard
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelector('.sidebar-menu a[href="#dashboard"]').click();
+
+    // Add form submit handler for create group
+    document.getElementById('createGroupForm').addEventListener('submit', submitCreateGroupForm);
+
+    // Hide deleted chats and group chats on load
+    const deletedChats = JSON.parse(localStorage.getItem('deletedChats') || '[]');
+    const deletedGroupChats = JSON.parse(localStorage.getItem('deletedGroupChats') || '[]');
+
+    deletedChats.forEach(chatId => {
+        const chatElement = document.querySelector(`li[data-chat-id="${chatId}"]`);
+        if (chatElement) chatElement.style.display = 'none';
+    });
+
+    deletedGroupChats.forEach(groupId => {
+        const groupElement = document.querySelector(`li[data-group-id="${groupId}"]`);
+        if (groupElement) groupElement.style.display = 'none';
+    });
+});
+
+function openPasswordModal() {
+    document.getElementById('passwordModal').classList.add('active');
+}
+function closePasswordModal() {
+    document.getElementById('passwordModal').classList.remove('active');
+}
+
+function openDeleteModal() {
+    document.getElementById('deleteModal').classList.add('active');
+}
+function closeDeleteModal() {
+    document.getElementById('deleteModal').classList.remove('active');
+}
+
+
+
+function backToDashboard() {
+    // Hide chats sidebar and show main sidebar
+    document.querySelector('.sidebar').style.display = 'block';
+    document.querySelector('.chats-sidebar').style.display = 'none';
+    // Show dashboard content
+    document.querySelector('.welcome-section').style.display = 'block';
+    document.querySelector('.stats-grid').style.display = 'grid';
+    document.querySelectorAll('.section').forEach(section => {
+        section.style.display = 'none';
+    });
+    // Update active link
+    document.querySelectorAll('.sidebar-menu a').forEach(l => l.classList.remove('active'));
+    document.querySelector('.sidebar-menu a[href="#dashboard"]').classList.add('active');
+}
+
+function createGroupChat() {
+    document.getElementById('createGroupModal').classList.add('active');
+}
+
+function sendFriendRequest(candidateId) {
+    fetch('/candidate/send-friend-request/' + candidateId, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Friend request sent successfully!');
+            location.reload(); // Refresh to update the UI
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while sending the friend request.');
+    });
+}
+
+function acceptFriendRequest(requestId) {
+    fetch('/candidate/accept-friend-request/' + requestId, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Friend request accepted!');
+            location.reload(); // Refresh to update the UI
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while accepting the friend request.');
+    });
+}
+
+function declineFriendRequest(requestId) {
+    fetch('/candidate/decline-friend-request/' + requestId, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Friend request declined!');
+            location.reload(); // Refresh to update the UI
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while declining the friend request.');
+    });
+}
+
+function sendMessage() {
+    const input = document.getElementById('messageInput');
+    const message = input.value.trim();
+    if (message && window.currentChatId) {
+        fetch('/candidate/send_message/' + window.currentChatId, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({message: message})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                input.value = '';
+            } else {
+                alert('Error sending message');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error sending message');
+        });
+    }
+}
+
+function openChat(chatId) {
+    // Hide main content and show chat area
+    document.querySelector('.content').style.display = 'none';
+    document.querySelector('.sidebar').style.display = 'none';
+    document.querySelector('.chats-sidebar').style.display = 'none';
+    document.getElementById('chatArea').style.display = 'block';
+
+    // Set current chat ID for deletion
+    window.currentChatId = chatId;
+    window.currentChatType = 'individual';
+
+    // Show delete button
+    document.getElementById('deleteChatBtn').style.display = 'block';
+
+    // Load chat messages for the selected chat
+    const messagesDiv = document.getElementById('chatMessages');
+    messagesDiv.innerHTML = '<p>Loading chat...</p>';
+
+    // Load actual chat messages via AJAX
+    fetch('/candidate/get_chat_messages/' + chatId)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayMessages(data.messages);
+            // Join the room for real-time updates
+            socket.emit('join_room', {room_id: chatId});
+        } else {
+            messagesDiv.innerHTML = '<p>Error loading messages</p>';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        messagesDiv.innerHTML = '<p>Error loading messages</p>';
+    });
+}
+
+function openGroupChat(groupId) {
+    // Hide main content and show chat area
+    document.querySelector('.content').style.display = 'none';
+    document.querySelector('.sidebar').style.display = 'none';
+    document.querySelector('.chats-sidebar').style.display = 'none';
+    document.getElementById('chatArea').style.display = 'flex';
+
+    // Set current chat ID for deletion
+    window.currentChatId = groupId;
+    window.currentChatType = 'group';
+
+    // Show members sidebar for group chats
+    document.getElementById('chatMembersSidebar').style.display = 'block';
+
+    // Load group chat messages
+    const messagesDiv = document.getElementById('chatMessages');
+    messagesDiv.innerHTML = '<p>Loading group chat...</p>';
+
+    // Load actual group chat messages via AJAX
+    fetch('/candidate/get_group_chat_messages/' + groupId)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayMessages(data.messages);
+            loadGroupMembers(groupId);
+            // Join the room for real-time updates
+            socket.emit('join_room', {room_id: groupId});
+        } else {
+            messagesDiv.innerHTML = '<p>Error loading messages</p>';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        messagesDiv.innerHTML = '<p>Error loading messages</p>';
+    });
+}
+
+function loadGroupMembers(groupId) {
+    fetch('/candidate/get_group_members/' + groupId)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const membersList = document.getElementById('groupMembersList');
+            membersList.innerHTML = '';
+            data.members.forEach(member => {
+                const memberDiv = document.createElement('div');
+                memberDiv.style.display = 'flex';
+                memberDiv.style.alignItems = 'center';
+                memberDiv.style.gap = '0.5rem';
+                memberDiv.style.padding = '0.5rem 0';
+                memberDiv.innerHTML = `
+                    <div class="user-avatar" style="width: 35px; height: 35px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #047857); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.8rem;">
+                        ${member.first_name[0].toUpperCase()}${member.last_name[0].toUpperCase()}
+                    </div>
+                    <div>
+                        <div style="font-weight: 500; font-size: 0.9rem;">${member.first_name} ${member.last_name}</div>
+                        <div style="color: #64748b; font-size: 0.7rem;">${member.email}</div>
+                    </div>
+                `;
+                membersList.appendChild(memberDiv);
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Error loading group members:', error);
+    });
+}
+
+function displayMessages(messages) {
+    const messagesDiv = document.getElementById('chatMessages');
+    if (messages.length === 0) {
+        messagesDiv.innerHTML = '<p>No messages yet. Start the conversation!</p>';
+        return;
+    }
+
+    messagesDiv.innerHTML = '';
+    messages.forEach(message => {
+        const messageDiv = document.createElement('div');
+        messageDiv.style.padding = '0.5rem';
+        messageDiv.style.margin = '0.5rem 0';
+        messageDiv.style.borderRadius = '8px';
+
+        if (message.sender_id === {{ user.id }}) {
+            // Own message - right aligned
+            messageDiv.style.background = '#f3e5f5';
+            messageDiv.style.textAlign = 'right';
+            messageDiv.innerHTML = `<strong>You:</strong> ${message.message_text}`;
+        } else {
+            // Other person's message - left aligned
+            messageDiv.style.background = '#e3f2fd';
+            messageDiv.style.textAlign = 'left';
+            messageDiv.innerHTML = `<strong>${message.sender_name}:</strong> ${message.message_text}`;
+        }
+
+        messagesDiv.appendChild(messageDiv);
+    });
+
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+function backToDashboard() {
+    // Hide chat area and show main content
+    document.getElementById('chatArea').style.display = 'none';
+    document.querySelector('.content').style.display = 'block';
+    document.querySelector('.sidebar').style.display = 'block';
+    document.querySelector('.welcome-section').style.display = 'block';
+    document.querySelector('.stats-grid').style.display = 'grid';
+
+    // Hide delete button
+    document.getElementById('deleteChatBtn').style.display = 'none';
+
+    // Clear current chat info
+    window.currentChatId = null;
+    window.currentChatType = null;
+}
+
+function backToChats() {
+    // Hide chat area and show chats sidebar
+    document.getElementById('chatArea').style.display = 'none';
+    document.querySelector('.content').style.display = 'none';
+    document.querySelector('.sidebar').style.display = 'none';
+    document.querySelector('.chats-sidebar').style.display = 'block';
+
+    // Hide members sidebar for group chats
+    document.getElementById('chatMembersSidebar').style.display = 'none';
+
+    // Hide delete button
+    document.getElementById('deleteChatBtn').style.display = 'none';
+
+    // Clear current chat info
+    window.currentChatId = null;
+    window.currentChatType = null;
+}
+
+function deleteCurrentChat() {
+    if (!window.currentChatId || !window.currentChatType) return;
+
+    const confirmMessage = window.currentChatType === 'group' ?
+        'Are you sure you want to delete this group chat?' :
+        'Are you sure you want to delete this chat?';
+
+    if (confirm(confirmMessage)) {
+        const endpoint = window.currentChatType === 'group' ?
+            '/candidate/delete_group_chat' :
+            '/candidate/delete_chat';
+
+        fetch(endpoint + '/' + window.currentChatId, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(window.currentChatType === 'group' ? 'Group chat deleted successfully.' : 'Chat deleted successfully.');
+                backToDashboard();
+                location.reload(); // Refresh to update the chat list
+            } else {
+                alert('Error deleting chat: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while deleting the chat.');
+        });
+    }
+}
+
+function deleteChat(chatId) {
+    if (confirm('Are you sure you want to delete this chat?')) {
+        fetch('/candidate/delete_chat/' + chatId, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Chat deleted successfully.');
+                // Remove the chat item from the list
+                event.target.closest('li').remove();
+                // Persist deletion in localStorage
+                let deletedChats = JSON.parse(localStorage.getItem('deletedChats') || '[]');
+                deletedChats.push(chatId);
+                localStorage.setItem('deletedChats', JSON.stringify(deletedChats));
+            } else {
+                alert('Error deleting chat: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while deleting the chat.');
+        });
+    }
+}
+
+function deleteGroupChat(groupId) {
+    if (confirm('Are you sure you want to delete this group chat?')) {
+        fetch('/candidate/delete_group_chat/' + groupId, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Group chat deleted successfully.');
+                // Remove the group item from the list
+                event.target.closest('li').remove();
+                // Persist deletion in localStorage
+                let deletedGroups = JSON.parse(localStorage.getItem('deletedGroupChats') || '[]');
+                deletedGroups.push(groupId);
+                localStorage.setItem('deletedGroupChats', JSON.stringify(deletedGroups));
+            } else {
+                alert('Error deleting group chat: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while deleting the group chat.');
+        });
+    }
+}
+
+function closeCreateGroupModal() {
+    document.getElementById('createGroupModal').classList.remove('active');
+}
+
+function submitCreateGroupForm(event) {
+    event.preventDefault();
+    const groupName = document.getElementById('groupName').value;
+    const selectedCandidates = Array.from(document.querySelectorAll('.candidate-checkbox:checked')).map(cb => cb.value);
+
+    if (!groupName || selectedCandidates.length === 0) {
+        alert('Please enter a group name and select at least one candidate.');
+        return;
+    }
+
+    // Send request to backend to create group chat
+    fetch('/candidate/create_group_chat', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            name: groupName,
+            member_ids: selectedCandidates.map(id => parseInt(id))
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(`Group "${groupName}" created successfully!`);
+            closeCreateGroupModal();
+            document.getElementById('createGroupForm').reset();
+            location.reload(); // Refresh to show the new group chat
+        } else {
+            alert('Error creating group: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while creating the group chat.');
+    });
+}
+
+// Job-related functions
+let currentJobData = null;
+const appliedJobIds = {{ applied_job_ids|tojson }};
+
+// Store all jobs data in JavaScript
+const jobsData = {
+    {% if recommended_jobs %}
+    {% for job in recommended_jobs %}
+    {{ job.id }}: {
+        id: {{ job.id }},
+        title: {{ job.title|tojson }},
+        company: {{ job.company|tojson }},
+        location: {{ job.location|tojson }},
+        salary: {{ (job.salary or 'Not specified')|tojson }},
+        skills_required: {{ (job.skills_required or '')|tojson }},
+        description: {{ (job.description or 'No description provided.')|tojson }},
+        created_at: {{ (job.created_at.strftime('%B %d, %Y') if job.created_at else 'Recently')|tojson }},
+        is_applied: appliedJobIds.includes({{ job.id }})
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+    {% endif %}
+};
+
+function viewJobDetails(jobId) {
+    currentJobData = jobsData[jobId];
+    if (!currentJobData) {
+        alert('Job details not found.');
+        return;
+    }
+
+    // Populate modal
+    document.getElementById('modalJobTitle').textContent = currentJobData.title;
+    document.getElementById('modalJobCompany').textContent = currentJobData.company;
+    document.getElementById('modalJobLocation').textContent = currentJobData.location;
+    document.getElementById('modalJobSalary').textContent = currentJobData.salary || 'Not specified';
+    document.getElementById('modalJobDescription').textContent = currentJobData.description || 'No description provided.';
+    document.getElementById('modalJobDate').textContent = 'Posted ' + currentJobData.created_at;
+
+    // Populate skills
+    const skillsContainer = document.getElementById('modalJobSkills');
+    skillsContainer.innerHTML = '';
+    if (currentJobData.skills_required) {
+        const skills = currentJobData.skills_required.split(',').map(s => s.trim()).filter(s => s);
+        skills.forEach(skill => {
+            const skillTag = document.createElement('span');
+            skillTag.className = 'skill-tag';
+            skillTag.textContent = skill;
+            skillsContainer.appendChild(skillTag);
+        });
+    } else {
+        skillsContainer.innerHTML = '<span style="color: #64748b;">No specific skills mentioned</span>';
+    }
+
+    // Update apply button
+    const applyBtn = document.getElementById('modalApplyBtn');
+    if (currentJobData.is_applied) {
+        applyBtn.textContent = 'Already Applied';
+        applyBtn.disabled = true;
+    } else {
+        applyBtn.textContent = 'Apply for this Job';
+        applyBtn.disabled = false;
+    }
+
+    // Show modal
+    document.getElementById('jobDetailsModal').classList.add('active');
+}
+
+function closeJobModal() {
+    document.getElementById('jobDetailsModal').classList.remove('active');
+    currentJobData = null;
+}
+
+function applyForJob(jobId) {
+    if (appliedJobIds.includes(jobId)) {
+        alert('You have already applied for this job.');
+        return;
+    }
+
+    if (!confirm('Are you sure you want to apply for this job?')) {
+        return;
+    }
+
+    fetch(`/candidate/apply-job/${jobId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Application submitted successfully!');
+            // Update UI
+            const jobCard = document.querySelector(`.job-card[data-job-id="${jobId}"]`);
+            if (jobCard) {
+                jobCard.classList.add('applied');
+                const applyBtn = jobCard.querySelector('.btn-apply');
+                if (applyBtn) {
+                    applyBtn.textContent = 'Already Applied';
+                    applyBtn.disabled = true;
+                }
+                // Add badge
+                const header = jobCard.querySelector('.job-card-header');
+                if (header && !header.querySelector('.job-badge')) {
+                    const badge = document.createElement('span');
+                    badge.className = 'job-badge';
+                    badge.textContent = '✓ Applied';
+                    header.appendChild(badge);
+                }
+            }
+            appliedJobIds.push(jobId);
+            // Update modal if open
+            if (currentJobData && currentJobData.id === jobId) {
+                currentJobData.is_applied = true;
+                const applyBtn = document.getElementById('modalApplyBtn');
+                applyBtn.textContent = 'Already Applied';
+                applyBtn.disabled = true;
+            }
+        } else {
+            alert('Error: ' + (data.message || 'Failed to submit application'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while submitting your application.');
+    });
+}
+
+function applyForJobFromModal() {
+    if (currentJobData) {
+        applyForJob(currentJobData.id);
+    }
+}
+
+// Close modal when clicking outside
+document.getElementById('jobDetailsModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeJobModal();
+    }
+});
+
+</script>
+
+<!-- SocketIO for real-time chat -->
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+    const socket = io();
+
+    socket.on('new_message', function(data) {
+        if (data.room_id == window.currentChatId) {
+            appendMessage(data);
+        }
+    });
+
+    function appendMessage(messageData) {
+        const messagesDiv = document.getElementById('chatMessages');
+        const messageDiv = document.createElement('div');
+        messageDiv.style.padding = '0.5rem';
+        messageDiv.style.margin = '0.5rem 0';
+        messageDiv.style.borderRadius = '8px';
+
+        if (messageData.sender.id === {{ user.id }}) {
+            messageDiv.style.background = '#f3e5f5';
+            messageDiv.style.textAlign = 'right';
+            messageDiv.innerHTML = `<strong>You:</strong> ${messageData.text}`;
+        } else {
+            messageDiv.style.background = '#e3f2fd';
+            messageDiv.style.textAlign = 'left';
+            messageDiv.innerHTML = `<strong>${messageData.sender.name}:</strong> ${messageData.text}`;
+        }
+
+        messagesDiv.appendChild(messageDiv);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+</script>
+
+<!-- 🔥 ADD BOTH MODALS HERE ↓↓↓  -->
+
+<!-- Change Password Modal -->
+<div id="passwordModal" class="modal">
+    <div class="modal-content">
+        <h2>Change Password</h2>
+        <form method="POST" action="/candidate/change-password">
+            
+            <label>Current Password:</label>
+            <input type="password" name="old_password" required><br><br>
+
+            <label>New Password:</label>
+            <input type="password" name="new_password" required><br><br>
+
+            <button class="btn btn-primary" style="background:#1FA679; color:white;">
+                Update Password
+            </button>
+
+            <button type="button" class="btn btn-secondary" onclick="closePasswordModal()">
+                Cancel
+            </button>
+        </form>
+    </div>
+</div>
+
+
+<!-- Delete Account Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <h2 style="color:#b91c1c;">Delete Account</h2>
+        <p>Are you sure? This action cannot be undone.</p>
+
+        <form method="POST" action="/candidate/delete-account">
+            <button class="btn btn-secondary" style="background:#ef4444; color:white;">
+                Yes, Delete My Account
+            </button>
+            <button type="button" class="btn btn-primary" onclick="closeDeleteModal()">
+                Cancel
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Create Group Chat Modal -->
+<div id="createGroupModal" class="modal">
+    <div class="modal-content">
+        <h2>Create Group Chat</h2>
+        <form id="createGroupForm">
+            <label>Group Name:</label>
+            <input type="text" id="groupName" required placeholder="Enter group name"><br><br>
+
+            <label>Select Candidates:</label>
+            <div id="candidateSelection" style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; padding: 0.5rem; margin: 0.5rem 0;">
+                {% for candidate in all_candidates %}
+                <label style="display: block; margin: 0.3rem 0;">
+                    <input type="checkbox" value="{{ candidate.id }}" class="candidate-checkbox">
+                    {{ candidate.first_name }} {{ candidate.last_name }}
+                </label>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="background:#1FA679; color:white;">
+                Create Group
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="closeCreateGroupModal()">
+                Cancel
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Job Details Modal -->
+<div id="jobDetailsModal" class="job-modal">
+    <div class="job-modal-content">
+        <div class="job-modal-header">
+            <div>
+                <div class="job-modal-title" id="modalJobTitle">Job Title</div>
+                <div class="job-modal-company" id="modalJobCompany">Company Name</div>
+            </div>
+            <button class="close-modal" onclick="closeJobModal()">×</button>
+        </div>
+
+        <div class="job-modal-body">
+            <div class="job-modal-section">
+                <h3>📍 Location</h3>
+                <p id="modalJobLocation">-</p>
+            </div>
+
+            <div class="job-modal-section">
+                <h3>💰 Salary</h3>
+                <p id="modalJobSalary">Not specified</p>
+            </div>
+
+            <div class="job-modal-section">
+                <h3>🛠️ Required Skills</h3>
+                <div class="job-skills" id="modalJobSkills"></div>
+            </div>
+
+            <div class="job-modal-section">
+                <h3>📝 Job Description</h3>
+                <p id="modalJobDescription" style="white-space: pre-wrap;">-</p>
+            </div>
+
+            <div class="job-modal-section">
+                <h3>📅 Posted Date</h3>
+                <p id="modalJobDate">-</p>
+            </div>
+        </div>
+
+        <div class="job-modal-footer">
+            <button class="btn-apply-modal" id="modalApplyBtn" onclick="applyForJobFromModal()">Apply for this Job</button>
+            <button class="btn-view-details" onclick="closeJobModal()" style="padding: 1rem 2rem;">Close</button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

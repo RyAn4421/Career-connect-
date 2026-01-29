@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Result - CareerConnect</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+
+        .result-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .score-value {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #2563eb;
+            margin-bottom: 0.5rem;
+        }
+
+        .score-label {
+            font-size: 1.1rem;
+            color: #475569;
+            margin-bottom: 1.5rem;
+        }
+
+        .status-pass {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #16a34a;
+        }
+
+        .status-fail {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #dc2626;
+        }
+
+        .actions {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            color: #065f46;
+            background: #aee467;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(235, 37, 129, 0.3);
+        }
+
+        .wrong-section {
+            margin-top: 3rem;
+        }
+
+        .wrong-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .wrong-item {
+            background: #fff;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 10px rgba(0,0,0,0.05);
+            margin-bottom: 1rem;
+        }
+
+        .wrong-question {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .wrong-answer {
+            font-size: 0.95rem;
+            color: #dc2626;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="result-card">
+        <div class="score-value">{{ attempt.score }}%</div>
+        <div class="score-label">Your Score</div>
+
+        {% if passed %}
+            <div class="status-pass">🎉 Congratulations! You Passed!</div>
+        {% else %}
+            <!-- <div class="status-fail">You scored below 85%. Better luck next time!</div> -->
+        {% endif %}
+
+        <div class="actions">
+            <a href="{{ url_for('candidate_dashboard') }}" class="btn">Back to Dashboard</a>
+
+            {% if passed %}
+                <a href="{{ url_for('candidate_certificates') }}" class="btn">View Certificate</a>
+            {% else %}
+                <a href="{{ url_for('candidate_quizzes') }}" class="btn">Try Again Later</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="wrong-section">
+        <div class="wrong-title">Questions you got wrong:</div>
+
+        {% if wrong_questions %}
+            {% for q in wrong_questions %}
+            <div class="wrong-item">
+                <div class="wrong-question">{{ q.question }}</div>
+                <div class="wrong-answer">Your answer: {{ q.selected or "Not answered" }}</div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="wrong-item">
+                Amazing! You answered every question correctly. 💪🔥
+        {% endif %}
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Question | CareerConnect Admin</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eefcf7;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 70%;
+            margin: 3rem auto;
+            background: #fff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            margin-bottom: 1.5rem;
+            color: #064E3B;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            margin-bottom: 18px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+        }
+
+        label {
+            font-weight: bold;
+            color: #374151;
+        }
+
+        .btn {
+            background: #028a50;
+            color: #fff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-right: 10px;
+            font-weight: 600;
+            transition: 0.3s ease-in-out;
+        }
+
+        /* PINK GLOW HOVER ✨ */
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(255, 20, 147, 0.4);
+        }
+
+        .btn-cancel {
+            background: #ef4444;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Edit Question for "{{ quiz.title }}"</h2>
+
+    <form method="POST">
+        <label>Question Text</label>
+        <textarea name="question_text" required>{{ question.question_text }}</textarea>
+
+        <label>Option A</label>
+        <input type="text" name="option_a" required value="{{ question.option_a }}">
+
+        <label>Option B</label>
+        <input type="text" name="option_b" required value="{{ question.option_b }}">
+
+        <label>Option C</label>
+        <input type="text" name="option_c" required value="{{ question.option_c }}">
+
+        <label>Option D</label>
+        <input type="text" name="option_d" required value="{{ question.option_d }}">
+
+        <label>Correct Answer</label>
+        <select name="correct_answer" required>
+            <option value="A" {% if question.correct_answer == 'A' %}selected{% endif %}>A</option>
+            <option value="B" {% if question.correct_answer == 'B' %}selected{% endif %}>B</option>
+            <option value="C" {% if question.correct_answer == 'C' %}selected{% endif %}>C</option>
+            <option value="D" {% if question.correct_answer == 'D' %}selected{% endif %}>D</option>
+        </select>
+
+        <label>Skill (optional)</label>
+        <input type="text" name="skill" value="{{ question.skill }}" placeholder="e.g., Python, JavaScript">
+
+        <label>Difficulty Level</label>
+        <select name="level" required>
+            {% set level_labels = {1: 'Easy — Level 1', 2: 'Easy — Level 2', 3: 'Medium — Level 1', 4: 'Medium — Level 2', 5: 'Hard — Level 1', 6: 'Hard — Level 2'} %}
+            {% for i in range(1, 7) %}
+            <option value="{{ i }}" {% if question.level == i %}selected{% endif %}>{{ level_labels[i] }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Explanation (optional)</label>
+        <textarea name="explanation">{{ question.explanation }}</textarea>
+
+        <button class="btn" type="submit">Save Changes</button>
+        <a href="{{ url_for('add_quiz_questions', quiz_id=quiz.id) }}" class="btn btn-cancel">Cancel</a>
+    </form>
+</div>
+
+</body>
+</html>

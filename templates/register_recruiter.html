@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recruiter Registration</title>
+
+<link href="https://fonts.googleapis.com/css?family=Poppins:600&display=swap" rel="stylesheet">
+<script src="https://kit.fontawesome.com/a81368914c.js" crossorigin="anonymous"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Poppins',sans-serif;overflow:hidden;}
+.wave{position:fixed;bottom:0;left:0;height:100%;z-index:-1;}
+
+.container{
+	width:100vw;height:100vh;
+	display:grid;grid-template-columns:repeat(2,1fr);
+	grid-gap:7rem;padding:0 2rem;
+}
+.img{
+	display:flex;justify-content:flex-end;align-items:center;
+}
+.img img{
+	width:600px; /* SCALE UP */
+	transform:scale(1.2);
+	transform-origin:center bottom;
+}
+
+.login-content{
+	display:flex;justify-content:flex-start;
+	align-items:center;text-align:center;
+}
+form{width:360px;}
+form img{height:100px;}
+
+h2.title{margin:10px 0;color:#333;font-size:2.8rem;}
+.subtitle{font-size:.9rem;color:#666;margin-bottom:15px;}
+
+.input-div{
+	position:relative;display:grid;
+	grid-template-columns:7% 93%;
+	margin:18px 0;padding:5px 0;
+	border-bottom:2px solid #d9d9d9;
+}
+.i{color:#d9d9d9;display:flex;justify-content:center;align-items:center;}
+.i i{transition:.3s;}
+.input-div>div{position:relative;height:45px;}
+.input-div>div>h5{
+	position:absolute;left:10px;top:50%;transform:translateY(-50%);
+	color:#999;font-size:15px;transition:.3s;
+}
+
+/* Underline animation */
+.input-div:before,.input-div:after{
+	content:'';position:absolute;bottom:-2px;width:0;height:2px;
+	background-color:#38d39f;transition:.4s;
+}
+.input-div:before{right:50%;}
+.input-div:after{left:50%;}
+.input-div.focus:before,.input-div.focus:after{width:50%;}
+.input-div.focus>.i>i{color:#38d39f;}
+.input-div.focus>div>h5{top:-5px;font-size:13px;}
+
+.input-div input{
+	position:absolute;left:0;top:0;width:100%;height:100%;
+	border:none;outline:none;background:none;
+	padding:.5rem .7rem;font-size:1.1rem;color:#555;
+}
+
+/* Password Eye Icon (Arranged Properly) */
+.toggle-pass{
+	position:absolute;right:0;
+	top:50%;transform:translateY(-50%);
+	width:20px;height:20px;cursor:pointer;opacity:.7;
+	padding-right:5px;transition:.2s;
+}
+.toggle-pass:hover{
+	opacity:1;
+	transform:translateY(-50%) scale(1.1);
+}
+
+/* File Upload */
+.file-upload label{
+	font-size:14px;color:#666;text-align:left;
+	display:block;margin-bottom:5px;margin-top:10px;
+}
+.file-upload input{width:100%;}
+
+/* Checkbox */
+.checkbox{
+	display:flex;align-items:center;gap:8px;
+	font-size:13px;color:#555;margin:12px 0;
+}
+.checkbox input{accent-color:#38d39f;}
+
+/* Button */
+.btn{
+	width:100%;height:50px;border-radius:25px;
+	background-image:linear-gradient(to right,#32be8f,#38d39f,#32be8f);
+	background-size:200%;
+	font-size:1.1rem;color:#fff;text-transform:uppercase;
+	cursor:pointer;transition:.5s;border:none;margin-top:10px;
+}
+.btn:hover{background-position:right;}
+
+a{text-decoration:none;color:#999;font-size:.85rem;margin-top:10px;}
+a:hover{color:#38d39f;}
+
+/* Responsive */
+@media(max-width:900px){
+	.container{grid-template-columns:1fr;}
+	.img,.wave{display:none;}
+	.login-content{justify-content:center;}
+}
+</style>
+</head>
+
+<body>
+
+<img class="wave" src="../static/wave.png">
+
+<div class="container">
+
+	<div class="img">
+		<img src="../static/bg.svg" alt="illustration">
+	</div>
+
+	<div class="login-content">
+		<form action="{{ url_for('register_recruiter') }}" method="POST" enctype="multipart/form-data">
+
+			<img src="../static/avatar.svg">
+			<h2 class="title">Join as Recruiter</h2>
+			<p class="subtitle">Find the best talent for your company</p>
+
+			<div class="input-div one">
+				<div class="i"><i class="fas fa-building"></i></div>
+				<div class="div"><h5>Company Name</h5><input type="text" name="company_name" required></div>
+			</div>
+
+			<div class="input-div one">
+				<div class="i"><i class="fas fa-envelope"></i></div>
+				<div class="div"><h5>Work Email</h5><input type="email" name="email" required></div>
+			</div>
+
+			<div class="input-div pass">
+				<div class="i"><i class="fas fa-lock"></i></div>
+				<div class="div"><h5>Password</h5><input type="password" name="password" required></div>
+				<img src="../static/hide.png" class="toggle-pass">
+			</div>
+
+			<div class="input-div pass">
+				<div class="i"><i class="fas fa-lock"></i></div>
+				<div class="div"><h5>Confirm Password</h5><input type="password" name="confirm_password" required></div>
+				<img src="../static/hide.png" class="toggle-pass">
+			</div>
+
+			<div class="input-div one">
+				<div class="i"><i class="fas fa-user-tie"></i></div>
+				<div class="div"><h5>Designation</h5><input type="text" name="designation"></div>
+			</div>
+
+			<div class="input-div one">
+				<div class="i"><i class="fas fa-globe"></i></div>
+				<div class="div"><h5>Company Website</h5><input type="url" name="company_website"></div>
+			</div>
+
+			<div class="file-upload">
+				<label>Company Logo</label>
+				<input type="file" name="company_logo" accept="image/png,image/jpeg">
+			</div>
+
+			<div class="checkbox">
+				<input type="checkbox" required>
+				<label>I agree to Terms & Privacy Policy *</label>
+			</div>
+
+			<input type="submit" class="btn" value="Create Account">
+			<a href="/login">Already have an account?</a>
+
+		</form>
+	</div>
+
+</div>
+
+<script>
+// Floating Label Animation
+document.querySelectorAll(".input-div input").forEach(inp=>{
+	inp.addEventListener("focus",()=>inp.parentNode.parentNode.classList.add("focus"));
+	inp.addEventListener("blur",()=>{if(inp.value==="")inp.parentNode.parentNode.classList.remove("focus")});
+});
+
+// Password Toggle
+document.querySelectorAll(".toggle-pass").forEach(icon=>{
+	icon.addEventListener("click",()=>{
+		const input = icon.parentNode.querySelector("input");
+		input.type = input.type === "password" ? "text" : "password";
+	});
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ quiz.title }} - Start Quiz</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eefcf7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            width: 420px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        h2 {
+            color: #064E3B;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            font-size: 1rem;
+            color: #475569;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            background: #028a50;
+            color: white;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s ease-in-out;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(255, 20, 147, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>{{ quiz.title }}</h2>
+        <p>{{ quiz.description }}</p>
+        <p><strong>Questions:</strong> {{ questions_count }}</p>
+        <p><strong>Pass Score:</strong> {{ quiz.passing_score }}%</p>
+
+        <a href="{{ url_for('initiate_quiz_attempt', quiz_id=quiz.id) }}" class="btn">
+            Start Quiz 🚀
+        </a>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Quizzes - CareerConnect</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #ecfdf5;
+            color: #1f2937;
+            overflow-x: hidden;
+        }
+
+        /* BACKGROUND WAVES */
+        .wave-left, .wave-right {
+            position: fixed;
+            bottom: 0;
+            width: 480px;
+            opacity: 0.28;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .wave-left {
+            left: 0;
+        }
+        .wave-right {
+            right: 0;
+            transform: scaleX(-1);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch; /* allow children to fill width */
+        }
+
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid #ecfdf5;
+        }
+        .header h1 {
+            color: #064e3b;
+            margin-bottom: 0.5rem;
+            font-size: 2.5rem;
+        }
+        .header p {
+            color: #475569;
+            font-size: 1.1rem;
+        }
+
+        /* Vertical scrolling layout: responsive columns, scroll vertically */
+        .quiz-grid {
+            /* Horizontal row: quizzes next to each other, scrollable */
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            gap: 1.5rem;
+            margin-top: 2rem;
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 1rem 0.5rem 1rem 0.5rem;
+            scroll-snap-type: x proximity;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .quiz-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            width: 320px; /* fixed card width for consistent layout */
+            flex: 0 0 320px;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            /* give consistent card height so actions align */
+            min-height: 460px;
+        }
+        /* container to keep difficulty + stats together above actions */
+        .quiz-bottom {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            margin-top: 1rem;
+        }
+
+        /* ensure badges and stat boxes have breathing room */
+        .quiz-bottom .difficulty-badge { display: inline-block; }
+        .quiz-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #10b981, #047857);
+        }
+        .quiz-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(5,150,105,0.25);
+        }
+
+        .quiz-header {
+            margin-bottom: 1.5rem;
+        }
+        .quiz-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #065f46;
+            margin-bottom: 0.4rem;
+        }
+        .quiz-description {
+            color: #475569;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .quiz-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            color: #047857;
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 2px solid transparent;
+            background: rgba(255,255,255,0.9);
+        }
+        .difficulty-easy {
+            border-color: #10b981;
+            color: #065f46;
+            background: #ecfdf3;
+        }
+        .difficulty-medium {
+            border-color: #f59e0b;
+            color: #92400e;
+            background: #fffbeb;
+        }
+        .difficulty-hard {
+            border-color: #ef4444;
+            color: #7f1d1d;
+            background: #fff1f2;
+        }
+
+        .quiz-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 0; /* managed by container spacing */
+        }
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f0fdf4;
+            border-radius: 12px;
+            border: 1px solid #bbf7d0;
+            margin: 0; /* ensure boxes don't touch */
+        }
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #059669;
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            color: #475569;
+        }
+
+        .quiz-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            margin-top: auto; /* push actions to bottom */
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #78043a);
+            color: white;
+            flex: 1;
+            justify-content: center;
+            width: 100%;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16,185,129,0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #64748b;
+        }
+        .empty-state .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #065f46;
+        }
+        .empty-state p {
+            font-size: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn-secondary {
+            background: #aee467;
+            color: #065f46;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(235, 37, 129, 0.3);
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            background: #aee467;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            text-decoration: none;
+            color: #065f46;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 60;
+        }
+        .back-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(235, 37, 129, 0.3);
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                margin: 1rem;
+                padding: 1rem;
+            }
+            .quiz-grid {
+                grid-template-columns: 1fr;
+                max-height: calc(100vh - 200px);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Waves Background -->
+    <img src="{{ url_for('static', filename='wave.png') }}" class="wave-left" alt="wave">
+    <img src="{{ url_for('static', filename='wave.svg') }}" class="wave-right" alt="wave">
+
+    <a href="{{ url_for('candidate_dashboard') }}" class="back-btn">← Back to Dashboard</a>
+
+    <div class="container">
+        <div class="header">
+            <h1>🧠 Available Quizzes</h1>
+            <p>Test your skills and earn certificates with our ML-powered assessments</p>
+        </div>
+
+        {% if quizzes %}
+        <div class="quiz-grid">
+            {% for quiz in quizzes %}
+            <div class="quiz-card">
+                <div class="quiz-header">
+                    <div class="quiz-title">{{ quiz.title }}</div>
+                    <div class="quiz-description">{{ quiz.description or 'No description available.' }}</div>
+                </div>
+
+                <div class="quiz-meta">
+                    <span>📚 {{ quiz.category }}</span>
+                    <span>⏱️ {{ quiz.duration_minutes }} min</span>
+                    <span>🎯 {{ quiz.questions|length }} questions</span>
+                </div>
+
+                <div class="quiz-bottom">
+                    {% set diff_val = (quiz.difficulty or '').lower() %}
+                    {% set parts = diff_val.split('-') %}
+                    {% set base = parts[0] if parts|length > 0 else '' %}
+                    {% set sub = parts[1] if parts|length > 1 else '1' %}
+                    {% set label_map = {'easy':'Easy', 'medium':'Medium', 'hard':'Hard'} %}
+                    <span class="difficulty-badge difficulty-{{ base }}">
+                        {{ label_map.get(base, base.title()) }} L{{ sub }}
+                    </span>
+
+                    <div class="quiz-stats">
+                        <div class="stat-item">
+                            <span class="stat-value">{{ quiz.passing_score }}%</span>
+                            <span class="stat-label">Pass Score</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value">{{ quiz.questions|length }}</span>
+                            <span class="stat-label">Questions</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quiz-actions">
+                    <a href="{{ url_for('start_quiz', quiz_id=quiz.id) }}" class="btn btn-primary">
+                        🚀 Start Quiz
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="icon">🧠</div>
+            <h3>No Quizzes Available</h3>
+            <p>There are currently no active quizzes. Check back later!</p>
+            <a href="{{ url_for('candidate_dashboard') }}" class="btn btn-secondary">Return to Dashboard</a>
+        </div>
+        {% endif %}
+    </div>
+
+</body>
+</html>

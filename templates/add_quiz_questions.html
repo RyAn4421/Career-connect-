@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Add Questions - Admin</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f6f9fc;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: auto;
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        color: #11835d;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        padding: 10px;
+        margin: 6px 0;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+    }
+
+    label {
+        font-weight: bold;
+        margin-top: 10px;
+        display: block;
+    }
+
+    .btn {
+        padding: 10px 18px;
+        border-radius: 6px;
+        cursor: pointer;
+        border: none;
+        color: white;
+        font-size: 15px;
+        margin-top: 10px;
+        transition: .3s;
+    }
+
+    /* Green with pink shadow hover */
+    .btn-primary {
+        background: #11835d;
+        box-shadow: 0 0 0px rgba(255, 0, 212, 0.0);
+    }
+
+    .btn-primary:hover {
+        background: #0e6d4f;
+        box-shadow: 0 0 15px rgba(255, 0, 212, 0.6);
+    }
+
+    .btn-danger {
+        background: #c53030;
+    }
+
+    .question-card {
+        border: 1px solid #ddd;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 12px;
+        background: #fafafa;
+    }
+
+    .qa-actions {
+        margin-top: 8px;
+        display: flex;
+        gap: 10px;
+    }
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Add Questions: {{ quiz.title }}</h2>
+    {% set diff_val = (quiz.difficulty or '').lower() %}
+    {% set parts = diff_val.split('-') %}
+    {% set base = parts[0] if parts|length > 0 else '' %}
+    {% set sub = parts[1] if parts|length > 1 else '1' %}
+    {% set label_map = {'easy':'Easy', 'medium':'Medium', 'hard':'Hard'} %}
+    <p>Category: {{ quiz.category }} &nbsp;|&nbsp; <span class="difficulty-badge difficulty-{{ base }}">{{ label_map.get(base, base.title()) }} L{{ sub }}</span></p>
+
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary" style="margin-bottom: 10px;">Go to Dashboard</a>
+
+    <hr>
+
+    <form action="{{ url_for('add_quiz_questions', quiz_id=quiz.id) }}" method="POST">
+        <label>Question</label>
+        <textarea name="question_text" required></textarea>
+
+        <label>Option A</label>
+        <input type="text" name="option_a" required>
+
+        <label>Option B</label>
+        <input type="text" name="option_b" required>
+
+        <label>Option C</label>
+        <input type="text" name="option_c" required>
+
+        <label>Option D</label>
+        <input type="text" name="option_d" required>
+
+        <label>Correct Answer</label>
+        <select name="correct_answer" required>
+            <option value="">Select</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+        </select>
+
+        <label>Level</label>
+        <select name="level" required>
+            <option value="1">Easy — Level 1</option>
+            <option value="2">Easy — Level 2</option>
+            <option value="3">Medium — Level 1</option>
+            <option value="4">Medium — Level 2</option>
+            <option value="5">Hard — Level 1</option>
+            <option value="6">Hard — Level 2</option>
+        </select>
+
+        <label>Skill (optional)</label>
+        <input type="text" name="skill" placeholder="e.g., Python, JavaScript, Data Structures">
+
+        <label>Explanation (optional)</label>
+        <textarea name="explanation" placeholder="Optional explanation for the correct answer"></textarea>
+
+        <button class="btn btn-primary" type="submit">Add Question</button>
+    </form>
+
+    <hr style="margin: 2rem 0;">
+
+    <h3>Existing Questions</h3>
+
+    {% if questions %}
+        {% for q in questions %}
+        <div class="question-card">
+            {% set level_labels = {1: 'Easy L1', 2: 'Easy L2', 3: 'Medium L1', 4: 'Medium L2', 5: 'Hard L1', 6: 'Hard L2'} %}
+            <p><strong>Q{{ loop.index }} ({{ level_labels.get(q.level, 'Level ' ~ q.level) }}):</strong> {{ q.question_text }}</p>
+            <ul>
+                <li><b>A:</b> {{ q.option_a }}</li>
+                <li><b>B:</b> {{ q.option_b }}</li>
+                <li><b>C:</b> {{ q.option_c }}</li>
+                <li><b>D:</b> {{ q.option_d }}</li>
+            </ul>
+            <p><strong>Correct:</strong> {{ q.correct_answer }}</p>
+
+            <div class="qa-actions">
+                <a href="{{ url_for('edit_quiz_question', question_id=q.id) }}" class="btn btn-primary">
+                    Edit
+                </a>
+
+                <button class="btn btn-danger" onclick="deleteQuestion({{ q.id }})">
+                    Delete
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>No questions added yet.</p>
+    {% endif %}
+
+</div>
+
+
+<script>
+function deleteQuestion(id) {
+    if(!confirm("Delete this question?")) return;
+
+    fetch('/admin/question/' + id + '/delete', { method: "POST" })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.message);
+        location.reload();
+    });
+}
+</script>
+
+</body>
+</html>

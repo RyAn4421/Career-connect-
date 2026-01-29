@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Recruiter Dashboard - CareerConnect</title>
+
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+        background: #f1f5f9;
+        display: flex;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+        width: 240px;
+        background: #064e3b;
+        height: 100vh;
+        color: white;
+        padding: 1.5rem 1rem;
+        position: fixed;
+    }
+    .sidebar h2 {
+        margin-bottom: 2rem;
+        text-align: center;
+        font-size: 22px;
+        font-weight: 700;
+    }
+    .sidebar a {
+        display: block;
+        padding: 0.8rem 1rem;
+        color: whitesmoke;
+        text-decoration: none;
+        margin-bottom: 10px;
+        border-radius: 6px;
+        font-size: 16px;
+    }
+    .sidebar a:hover {
+        background: linear-gradient(90deg, rgba(90, 235, 37, 0.1) 0%, transparent 100%);
+        color: white;
+        border-left: 5px solid #aee467;
+    }
+
+    /* MAIN CONTENT */
+    .content {
+        margin-left: 260px;
+        padding: 2rem;
+        width: calc(100% - 260px);
+    }
+
+    h1 {
+        color: #1e293b;
+        margin-bottom: 1rem;
+    }
+
+    .card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+    }
+
+    .stat-box {
+        background: #2563eb;
+        color: white;
+        padding: 1.2rem;
+        border-radius: 10px;
+        text-align: center;
+        font-size: 18px;
+    }
+    /* logo-icon */
+    .logo-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #10b981, #047857);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+    }
+
+    /* logo-text */
+    .logo-text {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        display: flex;
+        align-items: auto;
+        justify-content: auto;
+        color: white;
+        font-weight: bold;
+    }
+
+
+    /* NEW DASHBOARD STYLES */
+    .welcome-banner{
+        background: linear-gradient(45deg, #1FA679, #11835d);
+        color:#ffffff;
+        padding:1.8rem 2rem;
+        border-radius:14px;
+        box-shadow:0 10px 20px #55dc7b;
+        margin-bottom:1.8rem;
+    }
+    .welcome-banner h1{
+        margin-bottom:0.4rem;
+        color:#ffffff;
+        font-size:2rem;
+    }
+    .welcome-banner p{
+        font-size:1rem;
+        opacity:0.95;
+    }
+    .dashboard-stats{
+        display:grid;
+        grid-template-columns:repeat(4,1fr);
+        gap:1.4rem;
+    }
+    .stat-card{
+        background:#ffffff;
+        padding:1.3rem 1.4rem;
+        border-radius:14px;
+        box-shadow:0 10px 28px rgba(15,23,42,0.08);
+    }
+    .stat-card .icon{
+        /* font-size:1.4rem;
+        margin-bottom:0.2rem; */
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(45deg, #1FA679, #11835d);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+    .stat-card .label{
+        font-size:0.9rem;
+        color:#64748b;
+    }
+    .stat-card .value{
+        margin-top:0.35rem;
+        font-size:1.7rem;
+        font-weight:700;
+        color:#0f172a;
+    }
+
+    /* CANDIDATE CARD STYLE */
+    .candidate-card {
+        display: flex;
+        background: white;
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .candidate-card img {
+        width: 80px;
+        height: 80px;
+        border-radius: 8px;
+        margin-right: 1rem;
+        background: #e2e8f0;
+    }
+    .candidate-info {
+        flex: 1;
+    }
+    .candidate-actions a {
+        margin-right: 10px;
+        padding: 6px 10px;
+        font-size: 14px;
+        border-radius: 6px;
+        color: white;
+        text-decoration: none;
+    }
+    .btn-view { background: #064e3b; }
+    .btn-shortlist { background: #16a34a; }
+
+    /* TABLE */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+    }
+    th, td {
+        padding: 10px;
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        text-align: left;
+    }
+
+    .btn {
+        padding: 8px 14px;
+        border-radius: 6px;
+        text-decoration: none;
+        color: white;
+        font-weight: 600;
+    }
+    .btn-primary { background: #064e3b; }
+    .btn-danger { background: #dc2626; }
+    .btn-edit { background: #f59e0b; }
+
+    /* SECTIONS */
+    .section { display: none; }
+    .section.active { display: block; }
+
+
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    // HIRE
+    document.querySelectorAll(".hire-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            let id = btn.dataset.id;
+            fetch(`/recruiter/hire/${id}`, { method: "POST" })
+                .then(r => r.json())
+                .then(d => {
+                    alert(d.message);
+                    location.reload();
+                });
+        });
+    });
+
+    // REJECT
+    document.querySelectorAll(".reject-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            let id = btn.dataset.id;
+            fetch(`/recruiter/reject/${id}`, { method: "POST" })
+                .then(r => r.json())
+                .then(d => {
+                    alert(d.message);
+                    location.reload();
+                });
+        });
+    });
+
+    // DELETE FROM SHORTLIST
+    document.querySelectorAll(".delete-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            let id = btn.dataset.id;
+            fetch(`/recruiter/remove-shortlist/${id}`, { method: "DELETE" })
+                .then(r => r.json())
+                .then(d => {
+                    alert(d.message);
+                    location.reload();
+                });
+        });
+    });
+
+});
+
+// ⭐ ADD THIS FUNCTION HERE ⭐
+function showSection(sectionId) {
+    document.querySelectorAll('.section').forEach(sec => {
+        sec.style.display = 'none';
+    });
+    document.getElementById(sectionId).style.display = 'block';
+}
+
+function openRecruiterPasswordModal() {
+    document.getElementById('recruiterPasswordModal').style.display = 'flex';
+}
+function closeRecruiterPasswordModal() {
+    document.getElementById('recruiterPasswordModal').style.display = 'none';
+}
+
+function openRecruiterDeleteModal() {
+    document.getElementById('recruiterDeleteModal').style.display = 'flex';
+}
+function closeRecruiterDeleteModal() {
+    document.getElementById('recruiterDeleteModal').style.display = 'none';
+}
+
+</script>
+
+
+
+
+<body>
+
+<!-- SIDEBAR FIXED -->
+<div class="sidebar">
+    <div class="logo-icon">CC</div>
+    <div class="logo-text">CareerConnect</div>
+
+    <a href="#" onclick="showSection('dashboard')">Dashboard</a>
+    <a href="#" onclick="showSection('company-profileSection')">Company Profile</a>
+    <a href="#" onclick="showSection('manage-jobsSection')">Manage Job Postings</a>
+    <a href="#" onclick="showSection('search-candidatesSection')">Search Candidates</a>
+    <a href="#" onclick="showSection('interviews')">Scheduled Interviews</a>
+    <a href="#" onclick="showSection('settings')">Settings</a>
+    <a href="{{ url_for('recruiter_shortlisted') }}">Shortlisted Candidates</a>
+
+
+    <br><br>
+    <a href="{{ url_for('logout') }}">Logout</a>
+</div>
+
+<div class="content">
+{% set show_section = show_section if show_section is defined else 'dashboard' %}
+<!-- ===================== SETTINGS SECTION ===================== -->
+<div class="section" id="settings" style="display:none;">
+    <h2 style="margin-bottom:10px;">Account Settings</h2>
+
+    <!-- Notification Preferences -->
+    <h3>🔔 Notification Preferences</h3>
+    <label><input type="checkbox" checked> Candidate Alerts</label><br>
+    <label><input type="checkbox" checked> Interview Updates</label><br><br>
+
+    <!-- Account Actions -->
+    <h3>⚙️ Account Actions</h3>
+
+    <!-- Change Password -->
+    <button onclick="openRecruiterPasswordModal()" 
+            style="background:#1FA679; color:white; padding:10px 15px; border:none; border-radius:8px; cursor:pointer;">
+        Change Password
+    </button>
+
+    <!-- Delete Account -->
+    <button onclick="openRecruiterDeleteModal()" 
+            style="background:#ef4444; color:white; padding:10px 15px; border:none; border-radius:8px; cursor:pointer;">
+        Delete Account
+    </button>
+</div>
+
+<!-- ===================== DASHBOARD (updated) ===================== -->
+<div id="dashboard" class="section" style="display:block;">
+
+    <div class="welcome-banner">
+        <h1>Welcome back, {{ current_user.company_name }}!</h1>
+        <p>Manage your job postings and find top talent effortlessly.</p>
+    </div>
+
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <div class="icon">📝</div>
+            <div class="label">Active Job Posts</div>
+            <div class="value">{{ jobs_count }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon">🔍</div>
+            <div class="label">Candidates Shortlisted</div>
+            <div class="value">{{ shortlisted_count }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon">📅</div>
+            <div class="label">Upcoming Interviews</div>
+            <div class="value">{{ interview_count }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon">✉️</div>
+            <div class="label">Messages Received</div>
+            <div class="value">0</div>
+        </div>
+    </div>
+
+
+</div>
+<!-- ===== SEARCH CANDIDATES SECTION (Modern UI) ===== -->
+<div class="section" id="search-candidatesSection" style="display:none;">
+    <h2 style="margin-bottom:10px;">Search Candidates</h2>
+    <p style="color:#556; margin-bottom:1.5rem;">
+        Filter candidates by name, skills, experience, education, and location.
+    </p>
+
+    <form action="{{ url_for('recruiter_search_candidates') }}" method="GET">
+
+        <!-- Name + Skills -->
+        <div style="display:flex; gap:1.5rem; margin-bottom:1rem;">
+            <div style="flex:1;">
+                <label style="font-weight:600; margin-bottom:6px; display:block;">Candidate Name</label>
+                <input type="text" 
+                       name="name" 
+                       placeholder="Enter candidate name"
+                       style="width:100%; padding:0.8rem; border:2px solid #e5e7eb; border-radius:8px; font-size:0.95rem;">
+            </div>
+
+            <div style="flex:1;">
+                <label style="font-weight:600; margin-bottom:6px; display:block;">Skills</label>
+                <input type="text" 
+                       name="skills" 
+                       placeholder="e.g., Python, Java, SQL"
+                       style="width:100%; padding:0.8rem; border:2px solid #e5e7eb; border-radius:8px; font-size:0.95rem;">
+            </div>
+        </div>
+
+        <!-- Experience + Education -->
+        <div style="display:flex; gap:1.5rem; margin-bottom:1rem;">
+            <div style="flex:1;">
+                <label style="font-weight:600; margin-bottom:6px; display:block;">Experience (Minimum)</label>
+                <select name="min_experience"
+                        style="width:100%; padding:0.8rem; border:2px solid #e5e7eb; border-radius:8px; font-size:0.95rem;">
+                    <option value="">Any</option>
+                    <option value="0">0+ Years</option>
+                    <option value="1">1+ Years</option>
+                    <option value="3">3+ Years</option>
+                    <option value="5">5+ Years</option>
+                </select>
+            </div>
+
+            <div style="flex:1;">
+                <label style="font-weight:600; margin-bottom:6px; display:block;">Education</label>
+                <input type="text" 
+                       name="education" 
+                       placeholder="e.g., B.Tech, B.Sc"
+                       style="width:100%; padding:0.8rem; border:2px solid #e5e7eb; border-radius:8px; font-size:0.95rem;">
+            </div>
+        </div>
+
+        <!-- Location -->
+        <div style="margin-bottom:1rem;">
+            <label style="font-weight:600; margin-bottom:6px; display:block;">Location</label>
+            <input type="text" 
+                   name="location" 
+                   placeholder="e.g., Hyderabad"
+                   style="width:100%; padding:0.8rem; border:2px solid #e5e7eb; border-radius:8px; font-size:0.95rem;">
+        </div>
+
+        <!-- Search Button -->
+        <button type="submit" 
+                class="btn btn-primary"
+                style="padding:0.7rem 1.5rem; font-size:1rem; border-radius:8px;">
+            Search
+        </button>
+    </form>
+</div>
+
+<!-- ====================== COMPANY PROFILE SECTION ====================== -->
+<div class="section" id="company-profileSection" style="display:none;">
+    <h2 style="margin-bottom:10px;">Company Profile</h2>
+    <p style="color:#556; margin-bottom:1.5rem;">
+        Manage your company's public details and branding.
+    </p>
+
+    <div style="margin-top:1.2rem; line-height:1.9; font-size:15px;">
+
+        <!-- COMPANY NAME -->
+        <p>
+            <strong style="color:#1e293b;">Company Name:</strong><br>
+            <span style="font-size:17px; font-weight:600;">
+                {{ current_user.company_name }}
+            </span>
+        </p>
+
+        <!-- COMPANY DESCRIPTION (Dynamic + Default Fallback) -->
+        <p style="margin-top:1rem;">
+            <strong style="color:#1e293b;">About Company:</strong><br>
+            <span style="color:#475569;">
+
+                {% if current_user.company_description %}
+                    {{ current_user.company_description }}
+                {% else %}
+                    CareerConnect is a modern hiring platform designed to connect 
+                    talent with opportunities.  
+                    <br><br>
+                    It simplifies job posting, advanced candidate matching, 
+                    communication, and interview scheduling — helping companies 
+                    hire smarter and faster.
+                    <br><br>
+                    Update the company profile to add more details about culture, 
+                    mission, and hiring goals.
+                {% endif %}
+
+            </span>
+        </p>
+
+
+    </div>
+
+    <a href="{{ url_for('update_recruiter_profile') }}" 
+       class="btn btn-primary" 
+       style="margin-top:1.8rem; padding:0.7rem 1.4rem;">
+        Update Company Profile
+    </a>
+</div>
+
+
+
+<!-- ====================== MANAGE JOB POSTINGS ====================== -->
+<div class="section" id="manage-jobsSection">
+    <h2>Manage Job Postings</h2>
+    <p>Create, update, and view all your job postings.</p>
+
+    <a href="{{ url_for('recruiter_add_job') }}" class="btn btn-primary" style="margin:1rem 0;">
+        + Post New Job
+    </a>
+
+    {% if jobs and jobs|length > 0 %}
+        <p>You currently have <strong>{{ jobs|length }}</strong> active job(s).</p>
+
+        <ul style="list-style:none; padding-left:0;">
+            {% for job in jobs %}
+                <li style="padding:0.7rem 0; border-bottom:1px solid #e5e7eb;">
+                    <strong>{{ job.title }}</strong> — {{ job.location }}<br>
+                    <span>Skills: {{ job.skills_required or 'Not specified' }}</span>
+
+                    <div style="margin-top:0.4rem;">
+                        <a href="{{ url_for('recruiter_edit_job', job_id=job.id) }}" class="btn btn-primary" style="font-size:0.8rem;">
+                            Edit
+                        </a>
+                        <a href="{{ url_for('recruiter_delete_job', job_id=job.id) }}" class="btn btn-danger" style="font-size:0.8rem;">
+                            Delete
+                        </a>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>You currently have <strong>0</strong> active jobs.</p>
+    {% endif %}
+</div>
+
+
+<!-- ===================== SCHEDULED INTERVIEWS ===================== -->
+<div id="interviews" class="section">
+    <h2>Scheduled Interviews</h2>
+
+    <a href="{{ url_for('recruiter_schedule_interview') }}" class="btn btn-primary" style="margin-bottom:1rem;">
+        Schedule New Interview
+    </a>
+
+    <table>
+        <tr>
+            <th>Technology</th>
+            <th>Experience</th>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Location</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for i in interviews %}
+        <tr>
+            <td>{{ i.technology }}</td>
+            <td>{{ i.experience }}</td>
+            <td>{{ i.scheduled_date.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ i.interview_type }}</td>
+            <td>{{ i.location }}</td>
+            <td>
+                <a href="{{ url_for('edit_interview', interview_id=i.id) }}"
+                   class="btn btn-edit" style="padding:6px 10px; font-size:0.85rem;">
+                    Edit
+                </a>
+
+                <a href="{{ url_for('delete_interview', interview_id=i.id) }}"
+                   class="btn btn-danger" 
+                   onclick="return confirm('Are you sure you want to delete this interview?')"
+                   style="padding:6px 10px; font-size:0.85rem;">
+                    Delete
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+
+
+<!-- ===================== SHORTLISTED CANDIDATES ===================== -->
+{% if show_section == 'shortlistedSection' %}
+<div id="shortlistedSection" class="section" style="display:block;">
+{% else %}
+<div id="shortlistedSection" class="section" style="display:none;">
+{% endif %}
+
+    <h2>Shortlisted Candidates</h2>
+    <p style="color:#556;">List of candidates you have shortlisted.</p>
+
+    {% if shortlisted_list %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Match Score</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for s in shortlisted_list %}
+            <tr>
+                <td>{{ s.candidate.full_name if s.candidate else '—' }}</td>
+                <td>{{ s.candidate.email if s.candidate else '—' }}</td>
+                <td>{{ s.match_score }}%</td>
+                <td>{{ s.status }}</td>
+                <td>{{ s.created_at.strftime('%Y-%m-%d') }}</td>
+
+                <td>
+                    {% if s.candidate %}
+
+                        <button type="button"
+                                class="btn btn-danger hire-btn"
+                                data-id="{{ s.candidate.id }}">
+                            Hire
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-danger reject-btn"
+                                data-id="{{ s.candidate.id }}">
+                            Reject
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-danger delete-btn"
+                                data-id="{{ s.candidate.id }}">
+                            Delete
+                        </button>
+
+                    {% else %}
+                        <span style="color:#999;">Candidate Not Available</span>
+                    {% endif %}
+                </td>
+
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No candidates shortlisted yet.</p>
+    {% endif %}
+
+    </div>
+<!-- ===================== CHANGE PASSWORD MODAL ===================== -->
+<div id="recruiterPasswordModal" class="modal" style="display:none;
+    position:fixed; top:0; left:0; width:100%; height:100%;
+    background:rgba(0,0,0,0.5); align-items:center; justify-content:center;
+    z-index:2000;">
+    <div class="modal-content" style="background:white; padding:2rem; border-radius:12px; width:400px;">
+        <h2>Change Password</h2>
+
+        <form method="POST" action="/recruiter/change-password">
+            <label>Current Password:</label>
+            <input type="password" name="current_password" required
+                style="width:100%; padding:8px; margin:8px 0;">
+
+            <label>New Password:</label>
+            <input type="password" name="new_password" required
+                style="width:100%; padding:8px; margin:8px 0;">
+
+            <button type="submit" 
+                style="background:#1FA679; color:white; padding:10px 15px; border:none; border-radius:6px;">
+                Update Password
+            </button>
+
+            <button type="button" onclick="closeRecruiterPasswordModal()"
+                style="background:#ccc; padding:10px 15px; border:none; border-radius:6px;">
+                Cancel
+            </button>
+        </form>
+    </div>
+</div>
+
+
+<!-- ===================== DELETE ACCOUNT MODAL ===================== -->
+<div id="recruiterDeleteModal" class="modal" style="display:none;
+    position:fixed; top:0; left:0; width:100%; height:100%;
+    background:rgba(0,0,0,0.5); align-items:center; justify-content:center;
+    z-index:2000;">
+    <div class="modal-content" style="background:white; padding:2rem; border-radius:12px; width:400px;">
+        <h2 style="color:#b91c1c;">Delete Account</h2>
+        <p>This action cannot be undone.</p>
+
+        <form method="POST" action="/recruiter/delete-account">
+            <button type="submit" 
+                style="background:#ef4444; color:white; padding:10px 15px; border:none; border-radius:6px;">
+                Yes, Delete Account
+            </button>
+            <button type="button" onclick="closeRecruiterDeleteModal()"
+                style="background:#ccc; padding:10px 15px; border:none; border-radius:6px;">
+                Cancel
+            </button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

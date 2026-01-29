@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - CareerConnect</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #047857;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #10b981, #047857);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #047857);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Main Container */
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 73px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: #064e3b;
+            padding: 2rem 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.9rem 1.5rem;
+            color: whitesmoke;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: linear-gradient(90deg, rgba(90, 235, 37, 0.1) 0%, transparent 100%);
+            color: white;
+            border-left: 5px solid #aee467;
+        }
+
+        .sidebar-menu .icon {
+            font-size: 1.2rem;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: 2rem;
+        }
+
+        /* Difficulty badge styles (reused from candidate view) */
+        .difficulty-badge {
+            display: inline-block;
+            padding: 0.35rem 0.7rem;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            border: 2px solid transparent;
+            background: rgba(255,255,255,0.9);
+        }
+        .difficulty-easy {
+            border-color: #10b981;
+            color: #065f46;
+            background: #ecfdf3;
+        }
+        .difficulty-medium {
+            border-color: #f59e0b;
+            color: #92400e;
+            background: #fffbeb;
+        }
+        .difficulty-hard {
+            border-color: #ef4444;
+            color: #7f1d1d;
+            background: #fff1f2;
+        }
+            overflow-y: auto;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: linear-gradient(45deg, #1FA679, #11835d);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .welcome-section h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-section p {
+            opacity: 0.9;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-card .icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #1FA679, #11835d);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            color: #1e293b;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-card p {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        /* Sections */
+        .section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .section-header h2 {
+            color: #1e293b;
+            font-size: 1.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1FA679, #11835d);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f2f9f1;
+            color: #475569;
+        }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.9rem;
+            font-size: 0.85rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        /* Quiz admin grid */
+        .quiz-admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .quiz-admin-card {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            transition: 0.3s;
+        }
+
+        .quiz-admin-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .quiz-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.3rem;
+        }
+
+        .quiz-meta {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .difficulty-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .difficulty-easy {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .difficulty-medium {
+            background: #fef9c3;
+            color: #92400e;
+        }
+
+        .difficulty-hard {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .quiz-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.2rem;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        .quiz-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .main-container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                display: flex;
+                overflow-x: auto;
+            }
+            .sidebar-menu {
+                display: flex;
+                width: 100%;
+            }
+            .sidebar-menu li {
+                margin-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+    <div class="logo">
+        <div class="logo-icon">CC</div>
+        <span>CareerConnect Admin</span>
+    </div>
+    <div class="user-profile">
+        <div class="user-avatar">
+            {{ (user.email[:2] if user and user.email else 'AD')|upper }}
+        </div>
+    </div>
+</header>
+
+<div class="main-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="#dashboard" class="active"><span class="icon">📊</span> Overview</a></li>
+            <li><a href="#manage-quizzes"><span class="icon">🧠</span> Manage Quizzes</a></li>
+            <li><a href="/logout"><span class="icon">🚪</span> Logout</a></li>
+        </ul>
+    </aside>
+
+    <!-- Content -->
+    <main class="content">
+
+        <!-- Overview / Dashboard Section -->
+        <div class="welcome-section" id="dashboardSection">
+            <h1>Welcome, Admin</h1>
+            <p>Manage quizzes and assessments for all candidates on the platform.</p>
+        </div>
+
+        <!-- Simple stats just from quizzes -->
+        <div class="stats-grid" id="dashboardStats">
+            <div class="stat-card">
+                <div class="icon">🧠</div>
+                <h3>{{ quizzes|length }}</h3>
+                <p>Total Quizzes</p>
+            </div>
+            <div class="stat-card">
+                <div class="icon">✅</div>
+                <h3>{{ quizzes|selectattr('is_active')|list|length }}</h3>
+                <p>Active Quizzes</p>
+            </div>
+        </div>
+
+        <!-- Manage Quizzes Section -->
+        <div class="section" id="manage-quizzesSection" style="display:none;">
+            <div class="section-header">
+                <h2>Manage Quizzes</h2>
+                <a href="{{ url_for('create_quiz') }}" class="btn btn-primary">Create New Quiz</a>
+            </div>
+            <p>Create and manage ML-powered quizzes for candidates.</p>
+
+            <div id="quizzes-list">
+                <div class="quiz-admin-grid" id="quiz-admin-grid">
+                    {% if quizzes %}
+                        {% for quiz in quizzes %}
+                        <div class="quiz-admin-card" id="quiz-card-{{ quiz.id }}">
+                            <div class="quiz-header">
+                                <div>
+                                    <div class="quiz-title">{{ quiz.title }}</div>
+                                    <div class="quiz-meta">
+                                        <span>{{ quiz.category or 'General' }}</span> •
+                                        <span>{{ quiz.questions|length }} questions</span> •
+                                        <span>{{ quiz.duration_minutes }} min</span>
+                                    </div>
+                                </div>
+                                {% set diff_val = (quiz.difficulty or '').lower() %}
+                                {% set parts = diff_val.split('-') %}
+                                {% set base = parts[0] if parts|length > 0 else '' %}
+                                {% set sub = parts[1] if parts|length > 1 else '1' %}
+                                {% set label_map = {'easy':'Easy', 'medium':'Medium', 'hard':'Hard'} %}
+                                <span class="difficulty-badge difficulty-{{ base }}">
+                                    {{ label_map.get(base, base.title()) }} L{{ sub }}
+                                </span>
+                            </div>
+
+                            <div class="quiz-stats">
+                                <div class="stat-item">
+                                    <div class="stat-value">{{ quiz.questions|length }}</div>
+                                    <div class="stat-label">Questions</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">{{ quiz.passing_score }}%</div>
+                                    <div class="stat-label">Pass Score</div>
+                                </div>
+                            </div>
+
+                            <div class="quiz-actions">
+                                <a href="{{ url_for('add_quiz_questions', quiz_id=quiz.id) }}" class="btn btn-secondary btn-sm">
+                                    Add Questions
+                                </a>
+
+                                <button
+                                    class="btn btn-secondary btn-sm"
+                                    onclick="toggleQuizStatus({{ quiz.id }}, {{ 'true' if quiz.is_active else 'false' }})"
+                                    id="status-btn-{{ quiz.id }}">
+                                    {% if quiz.is_active %}Deactivate{% else %}Activate{% endif %}
+                                </button>
+
+                                <button
+                                    class="btn btn-danger btn-sm"
+                                    onclick="deleteQuiz({{ quiz.id }}, '{{ quiz.title }}')">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div style="text-align: center; padding: 3rem; color: #64748b;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">🧠</div>
+                            <h3>No quizzes created yet</h3>
+                            <p>Create your first quiz to get started with candidate assessments.</p>
+                            <a href="{{ url_for('create_quiz') }}" class="btn btn-primary" style="margin-top: 1rem;">
+                                Create First Quiz
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+// Sidebar navigation (same pattern as candidate dashboard)
+document.querySelectorAll('.sidebar-menu a').forEach(link => {
+    link.addEventListener('click', function (e) {
+        if (this.getAttribute('href').startsWith('#')) {
+            e.preventDefault();
+
+            // Active link
+            document.querySelectorAll('.sidebar-menu a').forEach(l => l.classList.remove('active'));
+            this.classList.add('active');
+
+            // Sections
+            const target = this.getAttribute('href').substring(1);
+
+            const dashboardSection = document.getElementById('dashboardSection');
+            const dashboardStats   = document.getElementById('dashboardStats');
+            const manageSection    = document.getElementById('manage-quizzesSection');
+
+            if (target === 'dashboard') {
+                dashboardSection.style.display = 'block';
+                dashboardStats.style.display   = 'grid';
+                manageSection.style.display    = 'none';
+            } else if (target === 'manage-quizzes') {
+                dashboardSection.style.display = 'none';
+                dashboardStats.style.display   = 'none';
+                manageSection.style.display    = 'block';
+            }
+        }
+    });
+});
+
+// Default: show dashboard
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelector('.sidebar-menu a[href="#dashboard"]').click();
+});
+
+// Toggle quiz active / inactive
+function toggleQuizStatus(quizId, isActive) {
+    fetch(`/admin/quiz/${quizId}/toggle-status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            const btn = document.getElementById(`status-btn-${quizId}`);
+            if (data.is_active) {
+                btn.textContent = 'Deactivate';
+            } else {
+                btn.textContent = 'Activate';
+            }
+        } else {
+            alert(data.error || 'Failed to update status');
+        }
+    })
+    .catch(() => alert('Network error while toggling status.'));
+}
+
+// Delete quiz
+function deleteQuiz(quizId, title) {
+    if (!confirm(`Delete quiz "${title}"? This cannot be undone.`)) return;
+
+    fetch(`/admin/quiz/${quizId}/delete`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'}
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            const card = document.getElementById(`quiz-card-${quizId}`);
+            if (card) {
+                card.style.transition = 'opacity 0.3s';
+                card.style.opacity = '0';
+                setTimeout(() => card.remove(), 300);
+            }
+            alert(data.message || 'Quiz deleted successfully!');
+        } else {
+            alert(data.error || 'Failed to delete quiz.');
+        }
+    })
+    .catch(err => {
+        console.error('Delete error:', err);
+        alert('Network error while deleting quiz.');
+    });
+}
+</script>
+
+</body>
+</html>
